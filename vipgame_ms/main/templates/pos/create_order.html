@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Order{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;    /* Deep purple */
+        --secondary: #9d4edd;   /* Lighter purple */
+        --accent: #ff9e00;      /* Vibrant orange */
+        --dark: #212529;        /* Dark gray */
+        --darker: #1a1a1a;      /* Almost black */
+        --light: #f8f9fa;      /* Light gray */
+        --neon: #00f5d4;        /* Neon teal */
+    }
+
+    .form-container {
+        display: flex;
+        gap: 20px;
+        max-width: 1200px;
+        margin: 40px auto;
+    }
+
+    .order-form-section {
+        flex: 2;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        padding: 30px;
+    }
+
+    .order-summary-section {
+        flex: 1;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        padding: 30px;
+    }
+
+    .form-title {
+        text-align: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 30px;
+        color: var(--primary);
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .form-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 3px;
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    label.form-label {
+        font-weight: 500;
+        color: var(--dark);
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        background-color: white;
+        color: var(--dark);
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(123, 44, 191, 0.2);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .btn-container {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .btn-secondary {
+        background-color: #f0f0f0;
+        color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+        background-color: #e0e0e0;
+        transform: translateY(-2px);
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+
+    .table thead th {
+        background-color: var(--primary);
+        color: white;
+        padding: 12px 15px;
+        border: none;
+    }
+
+    .table tbody tr {
+        background-color: white;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border-radius: 8px;
+    }
+
+    .table tbody td {
+        padding: 15px;
+        vertical-align: middle;
+        border: none;
+    }
+
+    .quantity-input {
+        width: 80px !important;
+        text-align: center;
+        padding: 8px 10px !important;
+    }
+
+    #order-summary {
+        padding: 15px;
+        background-color: #f9f9f9;
+        border-radius: 10px;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .summary-total {
+        font-weight: 600;
+        color: var(--primary);
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    @media (max-width: 992px) {
+        .form-container {
+            flex-direction: column;
+        }
+        
+        .order-form-section, .order-summary-section {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 15px;
+            margin: 20px;
+        }
+        
+        .btn-container {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="form-container">
+    <div class="order-form-section">
+        <h2 class="form-title">Create Order</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-4">
+                <h4 class="section-title">Customer Information</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="{{ order_form.customer_name.id_for_label }}">Customer Name</label>
+                            {{ order_form.customer_name }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="{{ order_form.phone.id_for_label }}">Phone</label>
+                            {{ order_form.phone }}
+                        </div>
+                    </div>
+                </div>
+                {% if order_form.notes %}
+                <div class="form-group">
+                    <label class="form-label" for="{{ order_form.notes.id_for_label }}">Notes</label>
+                    {{ order_form.notes }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-4">
+                <h4 class="section-title">Select Items</h4>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in food_items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.name }}</strong>
+                                    <p class="small text-muted mb-0">{{ item.category.name }}</p>
+                                </td>
+                                <td>${{ item.price }}</td>
+                                <td>
+                                    <input type="number" name="item_{{ item.id }}" min="0" value="0" class="form-control quantity-input">
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="btn-container">
+                <a href="{% url 'pos_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Place Order</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="order-summary-section">
+        <h4 class="section-title">Order Summary</h4>
+        <div id="order-summary">
+            <p class="text-muted">Select items to see order summary</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    function updateOrderSummary() {
+        let total = 0;
+        let items = [];
+        
+        $('.quantity-input').each(function() {
+            const quantity = parseInt($(this).val());
+            if (quantity > 0) {
+                const itemName = $(this).closest('tr').find('strong').text();
+                const itemPrice = parseFloat($(this).closest('tr').find('td:nth-child(2)').text().replace('$', ''));
+                const itemTotal = itemPrice * quantity;
+                
+                items.push({
+                    name: itemName,
+                    quantity: quantity,
+                    price: itemPrice,
+                    total: itemTotal
+                });
+                
+                total += itemTotal;
+            }
+        });
+        
+        const summary = $('#order-summary');
+        summary.empty();
+        
+        if (items.length > 0) {
+            items.forEach(item => {
+                summary.append(`
+                    <div class="summary-item">
+                        <span>${item.name} x ${item.quantity}</span>
+                        <span>$${item.total.toFixed(2)}</span>
+                    </div>
+                `);
+            });
+            
+            summary.append(`
+                <div class="summary-total d-flex justify-content-between">
+                    <span>Total:</span>
+                    <span>$${total.toFixed(2)}</span>
+                </div>
+            `);
+        } else {
+            summary.html('<p class="text-muted">Select items to see order summary</p>');
+        }
+    }
+    
+    $('.quantity-input').on('change', updateOrderSummary);
+    updateOrderSummary();
+});
+</script>
+{% endblock %}

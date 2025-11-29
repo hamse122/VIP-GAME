@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking List{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #7b2cbf;    /* Deep purple */
+        --secondary: #9d4edd;   /* Lighter purple */
+        --accent: #ff9e00;      /* Vibrant orange */
+        --dark: #212529;        /* Dark gray */
+        --darker: #1a1a1a;      /* Almost black */
+        --light: #f8f9fa;      /* Light gray */
+        --neon: #00f5d4;        /* Neon teal */
+    }
+
+    .booking-container {
+        max-width: 1350px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .booking-day {
+        margin-bottom: 2.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        padding-bottom: 1.5rem;
+    }
+
+    .booking-day:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .day-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(90deg, rgba(123, 44, 191, 0.1), rgba(255, 158, 0, 0.1));
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .day-title {
+        font-weight: 600;
+        color: var(--primary);
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .day-total {
+        font-weight: 700;
+        color: white;
+        background-color: var(--accent);
+        padding: 0.35rem 1rem;
+        border-radius: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .table-bookings {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-bottom: 0;
+    }
+
+    .table-bookings thead th {
+        background-color: rgba(123, 44, 191, 0.05);
+        border-bottom: 2px solid rgba(123, 44, 191, 0.1);
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--primary);
+        padding: 1rem;
+        text-align: left;
+    }
+
+    .table-bookings tbody td {
+        vertical-align: middle;
+        padding: 1rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .table-bookings tbody tr:hover {
+        background-color: rgba(123, 44, 191, 0.03);
+    }
+
+    .action-buttons .btn {
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        margin-right: 0.5rem;
+    }
+
+    .btn-outline-primary {
+        border: 1px solid var(--primary);
+        color: var(--primary);
+    }
+
+    .btn-outline-primary:hover {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-outline-danger {
+        border: 1px solid #dc3545;
+        color: #dc3545;
+    }
+
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .ps-type-badge {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        background: linear-gradient(90deg, rgba(123, 44, 191, 0.1), rgba(255, 158, 0, 0.1));
+        color: var(--primary);
+        font-weight: 500;
+        display: inline-block;
+    }
+
+    .empty-state {
+        padding: 3rem;
+        text-align: center;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        color: rgba(123, 44, 191, 0.2);
+    }
+
+    .empty-state h4 {
+        color: var(--primary);
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .booking-container {
+            padding: 20px;
+            margin: 20px;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .table-bookings thead {
+            display: none;
+        }
+
+        .table-bookings tbody td {
+            display: block;
+            padding: 0.75rem;
+            text-align: right;
+        }
+
+        .table-bookings tbody td::before {
+            content: attr(data-label);
+            float: left;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+    <div class="page-header">
+        <h1 class="page-title">Booking List</h1>
+        <a href="{% url 'add_booking' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Booking
+        </a>
+    </div>
+    
+    {% regroup bookings by date as booking_days %}
+    
+    {% if booking_days %}
+        {% for day in booking_days %}
+        <div class="booking-day">
+            <div class="day-header">
+                <h3 class="day-title">{{ day.grouper|date:"l, F j, Y" }}</h3>
+                <span class="day-total">
+                    {{ day.list|length }} booking{{ day.list|length|pluralize }}
+                </span>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table-bookings">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>PS Type</th>
+                            <th>Time</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in day.list %}
+                        <tr>
+                            <td data-label="ID">{{ forloop.counter }}</td>
+                            <td data-label="Customer">{{ booking.customer_name }}</td>
+                            <td data-label="Phone">{{ booking.phone }}</td>
+                            <td data-label="PS Type">
+                                <span class="ps-type-badge">
+                                    {{ booking.get_ps_type_display }}
+                                </span>
+                            </td>
+                            <td data-label="Time">{{ booking.time|time:"H:i" }}</td>
+                            <td class="action-buttons" data-label="Actions">
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'edit_booking' booking.pk %}" class="btn btn-outline-primary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'delete_booking' booking.pk %}" class="btn btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <h4>No bookings found</h4>
+            <p class="text-muted">Add your first booking by clicking the "Add Booking" button</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+
+{% block title %}TV Schedule List{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #7b2cbf;
+        --secondary: #9d4edd;
+        --accent: #ff9e00;
+        --dark: #212529;
+        --light: #f8f9fa;
+        --neon: #00f5d4;
+    }
+
+    .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .page-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 3px;
+    }
+
+    .add-btn {
+        background-color: var(--primary);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .add-btn:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .schedule-container {
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        padding: 30px;
+    }
+
+    .schedule-day {
+        margin-bottom: 2.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        padding-bottom: 1.5rem;
+    }
+
+    .schedule-day:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .day-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(90deg, rgba(123, 44, 191, 0.1), rgba(255, 158, 0, 0.1));
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+    }
+
+    .day-title {
+        font-weight: 600;
+        color: var(--primary);
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .day-total {
+        font-weight: 600;
+        color: var(--accent);
+        background-color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .schedule-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .schedule-table thead th {
+        background-color: rgba(123, 44, 191, 0.05);
+        color: var(--primary);
+        padding: 1rem;
+        font-weight: 600;
+        border-bottom: 2px solid rgba(123, 44, 191, 0.1);
+        position: sticky;
+        top: 0;
+    }
+
+    .schedule-table tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .schedule-table tbody tr:hover {
+        background-color: rgba(123, 44, 191, 0.03);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .schedule-table td {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        vertical-align: middle;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .badge-active {
+        background-color: rgba(46, 200, 166, 0.2);
+        color: #25a38a;
+    }
+
+    .badge-open {
+        background-color: rgba(255, 193, 7, 0.2);
+        color: #ff9800;
+    }
+
+    .badge-paid {
+        background-color: rgba(123, 44, 191, 0.2);
+        color: var(--primary);
+    }
+
+    .badge-inactive {
+        background-color: rgba(244, 67, 54, 0.2);
+        color: #f44336;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-btn {
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-edit {
+        background-color: rgba(123, 44, 191, 0.1);
+        color: var(--primary);
+    }
+
+    .btn-edit:hover {
+        background-color: rgba(123, 44, 191, 0.2);
+    }
+
+    .btn-view {
+        background-color: rgba(0, 188, 212, 0.1);
+        color: #00bcd4;
+    }
+
+    .btn-view:hover {
+        background-color: rgba(0, 188, 212, 0.2);
+    }
+
+    .btn-delete {
+        background-color: rgba(244, 67, 54, 0.1);
+        color: #f44336;
+    }
+
+    .btn-delete:hover {
+        background-color: rgba(244, 67, 54, 0.2);
+    }
+
+    .empty-state {
+        padding: 3rem;
+        text-align: center;
+        background-color: rgba(123, 44, 191, 0.03);
+        border-radius: 16px;
+        margin: 2rem 0;
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        color: rgba(123, 44, 191, 0.2);
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-title {
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-text {
+        color: #6c757d;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    
+
+    @media (max-width: 768px) {
+        .header-container {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .schedule-container {
+            padding: 1.5rem;
+        }
+        
+        .schedule-table thead {
+            display: none;
+        }
+        
+        .schedule-table tr {
+            display: block;
+            margin-bottom: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        .schedule-table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .schedule-table td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            color: var(--primary);
+            margin-right: 1rem;
+        }
+        
+        .action-buttons {
+            justify-content: flex-end;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header-container">
+    <h1 class="page-title">TV Schedule List</h1>
+    <a href="{% url 'add_tv_schedule' %}" class="add-btn">
+        <i class="bi bi-plus-circle"></i> Add Schedule
+    </a>
+</div>
+
+<div class="schedule-container">
+    {% regroup schedules by date as schedule_days %}
+    
+    {% if schedule_days %}
+        {% for day in schedule_days %}
+        <div class="schedule-day">
+            <div class="day-header">
+                <h3 class="day-title">{{ day.grouper|date:"l, F j, Y" }}</h3>
+                <div class="day-total">
+                    {{ day.list|length }} schedule{{ day.list|length|pluralize }}
+                </div>
+            </div>
+            
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>TV Channel</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Duration</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in day.list %}
+                    <tr>
+                        <td data-label="ID">{{ forloop.counter }}</td>
+                        <td data-label="TV Channel">{{ schedule.tv_channel }}</td>
+                        <td data-label="Start Time">{{ schedule.start_time|time:"H:i" }}</td>
+                        <td data-label="End Time">{{ schedule.end_time|time:"H:i" }}</td>
+                        <td data-label="Duration">{{ schedule.duration }}</td>
+                        <td data-label="Amount">${{ schedule.amount }}</td>
+                        <td data-label="Status">
+                            <span class="status-badge badge-{{ schedule.status }}">
+                                {{ schedule.get_status_display }}
+                            </span>
+                        </td>
+                        <td data-label="Actions">
+                            <div class="action-buttons">
+                                <a href="{% url 'edit_tv_schedule' schedule.pk %}" class="action-btn btn-edit" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'tv_schedule_receipt' schedule.pk %}" class="action-btn btn-view" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'delete_tv_schedule' schedule.pk %}" class="action-btn btn-delete" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-calendar-x empty-icon"></i>
+            <h4 class="empty-title">No TV schedules found</h4>
+            <p class="empty-text">Add your first TV schedule by clicking the "Add Schedule" button</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

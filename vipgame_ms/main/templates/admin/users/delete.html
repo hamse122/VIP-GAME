@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete User{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary: #7b2cbf;    /* Deep purple */
+        --secondary: #9d4edd;   /* Lighter purple */
+        --accent: #ff9e00;      /* Vibrant orange */
+        --danger: #e63946;     /* Modern red */
+        --dark: #212529;        /* Dark gray */
+        --light: #f8f9fa;      /* Light gray */
+    }
+
+    .delete-container {
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .delete-header {
+        text-align: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: var(--danger);
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .delete-header:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--danger), var(--accent));
+        border-radius: 3px;
+    }
+
+    .alert-danger {
+        background-color: rgba(230, 57, 70, 0.1);
+        border-left: 4px solid var(--danger);
+        color: var(--dark);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+
+    .alert-danger h4 {
+        color: var(--danger);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .user-card {
+        border-radius: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .profile-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid white;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-placeholder {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-color: var(--light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--secondary);
+        font-size: 24px;
+    }
+
+    .badge-admin {
+        background-color: var(--danger);
+    }
+
+    .badge-fast-food {
+        background-color: var(--primary);
+    }
+
+    .badge-staff {
+        background-color: var(--secondary);
+    }
+
+    .badge-active {
+        background-color: #2a9d8f;
+    }
+
+    .badge-on-leave {
+        background-color: var(--accent);
+        color: var(--dark);
+    }
+
+    .badge-inactive {
+        background-color: #6c757d;
+    }
+
+    .btn-container {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-danger {
+        background-color: var(--danger);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background-color: #c1121f;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(230, 57, 70, 0.2);
+    }
+
+    .btn-secondary {
+        background-color: #f0f0f0;
+        color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+        background-color: #e0e0e0;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .delete-container {
+            padding: 25px;
+            margin: 20px;
+        }
+        
+        .btn-container {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="delete-container">
+    <h2 class="delete-header">Confirm User Deletion</h2>
+    
+    <div class="alert-danger">
+        <h4><i class="bi bi-exclamation-triangle"></i> Warning!</h4>
+        <p>You are about to permanently delete the user <strong>{{ user.username }}</strong>.</p>
+        <p class="mb-0">This action cannot be undone.</p>
+    </div>
+
+    <div class="user-card">
+        <div class="row">
+            <div class="col-md-2 text-center">
+                {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="Profile" class="profile-img">
+                {% else %}
+                <div class="profile-placeholder">
+                    <i class="bi bi-person"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-md-10">
+                <h5>{{ user.get_full_name }}</h5>
+                <p class="mb-1">
+                    <span class="badge 
+                        {% if user.role == 'ADMIN' %}badge-admin
+                        {% elif user.role == 'FAST_FOOD' %}badge-fast-food
+                        {% else %}badge-staff{% endif %}">
+                        {{ user.get_role_display }}
+                    </span>
+                    <span class="badge ms-2 
+                        {% if user.status == 'ACTIVE' %}badge-active
+                        {% elif user.status == 'ON_LEAVE' %}badge-on-leave
+                        {% else %}badge-inactive{% endif %}">
+                        {{ user.get_status_display }}
+                    </span>
+                </p>
+                <p class="text-muted mb-0">{{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="btn-container">
+            <a href="{% url 'user_list' %}" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Confirm Delete
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

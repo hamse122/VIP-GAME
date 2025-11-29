@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;    /* Deep purple */
+        --secondary: #9d4edd;   /* Lighter purple */
+        --accent: #ff9e00;      /* Vibrant orange */
+        --dark: #212529;        /* Dark gray */
+        --darker: #1a1a1a;      /* Almost black */
+        --light: #f8f9fa;      /* Light gray */
+        --neon: #00f5d4;        /* Neon teal */
+    }
+
+    .management-container {
+        max-width: 1350px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .page-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table thead th {
+        background-color: var(--primary);
+        color: white;
+        padding: 15px;
+        font-weight: 600;
+        border: none;
+    }
+
+    .table tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(123, 44, 191, 0.05);
+    }
+
+    .table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        vertical-align: middle;
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .badge-active {
+        background-color: rgba(46, 200, 166, 0.2);
+        color: #25a38a;
+    }
+
+    .badge-on-leave {
+        background-color: rgba(255, 193, 7, 0.2);
+        color: #ff9800;
+    }
+
+    .badge-inactive {
+        background-color: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+    }
+
+    /* Role Badges */
+    .role-badge {
+        display: inline-block;
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .badge-admin {
+        background-color: rgba(123, 44, 191, 0.2);
+        color: var(--primary);
+    }
+
+    .badge-fast-food {
+        background-color: rgba(0, 245, 212, 0.2);
+        color: #00a38a;
+    }
+
+    .badge-gaming {
+        background-color: rgba(255, 158, 0, 0.2);
+        color: #ff6b00;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        border-radius: 8px;
+    }
+
+    .btn-edit {
+        background-color: rgba(123, 44, 191, 0.1);
+        color: var(--primary);
+    }
+
+    .btn-edit:hover {
+        background-color: rgba(123, 44, 191, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .btn-delete {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+    .btn-delete:hover {
+        background-color: rgba(220, 53, 69, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .empty-state {
+        padding: 40px;
+        text-align: center;
+        color: #6c757d;
+    }
+
+    @media (max-width: 768px) {
+        .management-container {
+            padding: 20px;
+            margin: 20px;
+        }
+        
+        .header-container {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .table td, .table th {
+            padding: 8px 10px;
+        }
+    }
+</style>
+
+<div class="management-container">
+    <div class="header-container">
+        <h2 class="page-title">User Management</h2>
+        <a href="{% url 'add_user' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add User
+        </a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.get_full_name }}</td>
+                    <td>{{ user.email|default:"-" }}</td>
+                    <td>
+                        {% if user.role == 'ADMIN' %}
+                            <span class="role-badge badge-admin">Admin</span>
+                        {% elif user.role == 'FAST_FOOD' %}
+                            <span class="role-badge badge-fast-food">Fast Food</span>
+                        {% else %}
+                            <span class="role-badge badge-gaming">Gaming</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.status == 'ACTIVE' %}
+                            <span class="status-badge badge-active">Active</span>
+                        {% elif user.status == 'ON_LEAVE' %}
+                            <span class="status-badge badge-on-leave">On Leave</span>
+                        {% else %}
+                            <span class="status-badge badge-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.last_login|date:"Y-m-d H:i"|default:"Never" }}</td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'edit_user' user.pk %}" class="btn btn-sm btn-edit">
+                                <i class="bi bi-pencil"></i> 
+                            </a>
+                            {% if not user.is_superuser %}
+                            <a href="{% url 'delete_user' user.pk %}" class="btn btn-sm btn-delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">No users found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

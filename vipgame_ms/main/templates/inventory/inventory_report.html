@@ -1,0 +1,614 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #6e3bce;
+        --secondary: #8a5ce8;
+        --accent: #ff9f43;
+        --dark: #1a1d24;
+        --light: #f8fafc;
+        --success: #2ecc71;
+        --warning: #f39c12;
+        --danger: #e74c3c;
+        --glass: rgba(255, 255, 255, 0.15);
+        --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        color: var(--dark);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .report-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin-bottom: 40px;
+        background: white;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: white;
+        padding: 24px 32px;
+        border-bottom: none;
+    }
+
+    .card-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(110, 59, 206, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(110, 59, 206, 0.4);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--dark);
+        border: 1px solid #e0e0e0;
+    }
+
+    .btn-secondary:hover {
+        background: #f5f5f5;
+        transform: translateY(-2px);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, var(--success) 0%, #27ae60 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+    }
+
+    .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .form-group {
+        flex: 1;
+        min-width: 220px;
+    }
+
+    label {
+        font-weight: 600;
+        margin-bottom: 10px;
+        display: block;
+        color: var(--dark);
+        font-size: 0.95rem;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+        background: white;
+    }
+
+    input:focus, select:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(110, 59, 206, 0.2);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .report-results {
+        margin-top: 48px;
+    }
+
+    .report-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .report-title {
+        color: var(--primary);
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 12px;
+        letter-spacing: -1px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .report-date-range {
+        color: var(--dark);
+        font-size: 1.2rem;
+        margin-bottom: 24px;
+        font-weight: 500;
+    }
+
+    .report-generated-date {
+        color: #6c757d;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-bottom: 40px;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .table th {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: white;
+        padding: 16px 20px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .table td {
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        font-size: 0.95rem;
+    }
+
+    .table tr:nth-child(even) {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+
+    /* .table tr:hover {
+        background-color: rgba(110, 59, 206, 0.03);
+    } */
+
+    .summary-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 40px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-title {
+        font-size: 1.4rem;
+        color: var(--primary);
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-label {
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    .summary-value {
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .print-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        margin-top: 32px;
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 60px;
+        color: #6c757d;
+        font-size: 1.2rem;
+    }
+
+    .badge {
+        padding: 8px 14px;
+        border-radius: 24px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        display: inline-block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .bg-success {
+        background: linear-gradient(135deg, var(--success) 0%, #27ae60 100%);
+        color: white;
+    }
+
+    .bg-danger {
+        background: linear-gradient(135deg, var(--danger) 0%, #c0392b 100%);
+        color: white;
+    }
+
+    .bg-warning {
+        background: linear-gradient(135deg, var(--warning) 0%, #e67e22 100%);
+        color: white;
+    }
+
+    .icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* Modern 2025 styling elements */
+    .data-highlight {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .trend-up {
+        color: var(--success);
+    }
+
+    .trend-down {
+        color: var(--danger);
+    }
+
+    .chart-container {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 32px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .report-container, .report-container * {
+            visibility: visible;
+        }
+        .report-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        .no-print {
+            display: none !important;
+        }
+        .card {
+            box-shadow: none;
+            border: none;
+            background: white;
+        }
+        .table th {
+            background: var(--primary) !important;
+            color: white !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .btn {
+            display: none !important;
+        }
+        .summary-card {
+            border: 1px solid #ddd;
+            box-shadow: none;
+        }
+        .report-title {
+            -webkit-text-fill-color: var(--primary);
+            background: none;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            flex-direction: column;
+        }
+        .form-actions, .print-actions {
+            flex-direction: column;
+        }
+        .btn {
+            width: 100%;
+        }
+        .report-title {
+            font-size: 1.8rem;
+        }
+        .table {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+
+    @media print {
+    /* Hide the filter form rows and actions */
+    .form-row,
+    .form-group,
+    .form-actions,
+    /* Hide the printed date-range label */
+    .report-date-range {
+        display: none !important;
+    }
+}
+
+
+</style>
+
+<div class="report-container">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Inventory Analytics Dashboard</h3>
+        </div>
+        <div class="card-body">
+            <form method="get" action="{% url 'inventory_report' %}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_date">From Date</label>
+                        <input type="date" id="start_date" name="start_date" class="form-control" 
+                               value="{{ request.GET.start_date }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="end_date">To Date</label>
+                        <input type="date" id="end_date" name="end_date" class="form-control" 
+                               value="{{ request.GET.end_date }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" class="form-control">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if request.GET.category == category.id|stringformat:"s" %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status" class="form-control">
+                            <option value="">All Statuses</option>
+                            <option value="low_stock" {% if request.GET.status == "low_stock" %}selected{% endif %}>Low Stock</option>
+                            <option value="in_stock" {% if request.GET.status == "in_stock" %}selected{% endif %}>In Stock</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions no-print">
+                    <button type="submit" class="btn btn-primary">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Generate Insights
+                    </button>
+                    <a href="{% url 'inventory_report' %}" class="btn btn-secondary">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 7L5 21M5 7L19 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Reset Filters
+                    </a>
+                </div>
+            </form>
+
+            {% if report_data %}
+            <div class="report-results">
+                <div class="report-header">
+                    <h2 class="report-title">Inventory Performance Report</h2>
+                    <div class="report-date-range">
+                        {% if request.GET.start_date and request.GET.end_date %}
+                        Reporting Period: {{ request.GET.start_date }} to {{ request.GET.end_date }}
+                        {% elif request.GET.start_date %}
+                        Reporting Period: {{ request.GET.start_date }} to present
+                        {% elif request.GET.end_date %}
+                        Reporting Period: Up to {{ request.GET.end_date }}
+                        {% else %}
+                        All-time Inventory Analysis
+                        {% endif %}
+                    </div>
+                    <div class="report-generated-date">
+                        Report generated on {% now "SHORT_DATETIME_FORMAT" %}
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <h3 class="summary-title">Key Metrics</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <div class="summary-item">
+                                <span class="summary-label">Total Inventory Items</span>
+                                <span class="summary-value data-highlight">{{ report_data.total_items }}</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="summary-item">
+                                <span class="summary-label">Low Stock Items</span>
+                                <span class="summary-value data-highlight">{{ report_data.low_stock_items }}</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="summary-item">
+                                <span class="summary-label">Total Inventory Value</span>
+                                <span class="summary-value data-highlight">${{ report_data.total_value|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="summary-item">
+                                <span class="summary-label">Transactions Recorded</span>
+                                <span class="summary-value data-highlight">{{ report_data.transaction_count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <h3>Inventory Items</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Stock Level</th>
+                            <th>Unit Cost</th>
+                            <th>Total Value</th>
+                            <th>Status</th>
+                            <th>Last Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in report_data.items %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.name }}</strong>
+                                {% if item.notes %}
+                                <div class="text-muted" style="font-size: 0.85rem; margin-top: 4px;">{{ item.notes|truncatechars:30 }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.category.name|default:"-" }}</td>
+                            <td>
+                                {{ item.quantity }}
+                                <div style="height: 4px; background: #e0e0e0; border-radius: 2px; margin-top: 4px; overflow: hidden;">
+                                    <div style="height: 100%; width: {% widthratio item.quantity item.low_stock_threshold|add:10 100 %}%; 
+                                        background: {% if item.is_low_stock %}var(--danger){% else %}var(--success){% endif %};">
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${{ item.cost_per_unit|floatformat:2|default:"-" }}</td>
+                            <td>${{ item.total_value|floatformat:2 }}</td>
+                            <td>
+                                {% if item.is_low_stock %}
+                                <span class="badge bg-danger">Low Stock</span>
+                                {% else %}
+                                <span class="badge bg-success">In Stock</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.updated_at|date:"SHORT_DATE_FORMAT" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% if report_data.transactions %}
+                <h3>Recent Activity</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Item</th>
+                            <th>Activity Type</th>
+                            <th>Quantity</th>
+                            <th>Performed By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in report_data.transactions %}
+                        <tr>
+                            <td>{{ transaction.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                            <td>{{ transaction.item.name }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if transaction.transaction_type == 'purchase' %}bg-success
+                                    {% elif transaction.transaction_type == 'usage' %}bg-primary
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ transaction.get_transaction_type_display }}
+                                </span>
+                            </td>
+                            <td>{{ transaction.quantity }}</td>
+                            <td>{{ transaction.created_by.get_full_name|default:transaction.created_by.username }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <div class="print-actions no-print">
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 9V2H18V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M6 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V11C2 10.4696 2.21071 9.96086 2.58579 9.58579C2.96086 9.21071 3.46957 9 4 9H20C20.5304 9 21.0391 9.21071 21.4142 9.58579C21.7893 9.96086 22 10.4696 22 11V16C22 16.5304 21.7893 17.0391 21.4142 17.4142C21.0391 17.7893 20.5304 18 20 18H18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M18 14H6V22H18V14Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Export to PDF
+                    </button>
+                    <a href="{% url 'export_inventory_report_csv' %}?{{ request.GET.urlencode }}" class="btn btn-success">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M3 15V19C3 19.5304 3.21071 20.0391 3.58579 20.4142C3.96086 20.7893 4.46957 21 5 21H19C19.5304 21 20.0391 20.7893 20.4142 20.4142C20.7893 20.0391 21 19.5304 21 19V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M17 9L12 4L7 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12 4V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Export to Excel
+                    </a>
+                </div>
+            </div>
+            {% elif request.GET %}
+            <div class="no-results">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 16px;">
+                    <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#6c757d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 8V12" stroke="#6c757d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 16H12.01" stroke="#6c757d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <p>No inventory data found for the selected filters.</p>
+                <p class="text-muted">Try adjusting your search criteria or date range</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// This would be replaced with actual chart implementation using Chart.js or similar
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Inventory report loaded - chart initialization would happen here');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Booking{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;    /* Deep purple */
+        --secondary: #9d4edd;   /* Lighter purple */
+        --accent: #ff9e00;      /* Vibrant orange */
+        --danger: #e63946;      /* Vibrant red */
+        --dark: #212529;        /* Dark gray */
+        --darker: #1a1a1a;      /* Almost black */
+        --light: #f8f9fa;      /* Light gray */
+        --neon: #00f5d4;        /* Neon teal */
+    }
+
+    .delete-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        text-align: center;
+    }
+
+    .delete-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 25px;
+        color: var(--danger);
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .delete-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--danger), #ff758f);
+        border-radius: 3px;
+    }
+
+    .delete-message {
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+        color: var(--dark);
+    }
+
+    .booking-details {
+        background-color: #fff9fa;
+        border-left: 4px solid var(--danger);
+        padding: 20px;
+        margin-bottom: 30px;
+        text-align: left;
+        border-radius: 0 8px 8px 0;
+    }
+
+    .booking-details p {
+        margin-bottom: 10px;
+        font-size: 1rem;
+    }
+
+    .booking-details strong {
+        color: var(--darker);
+        font-weight: 600;
+    }
+
+    .btn-container {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        min-width: 120px;
+    }
+
+    .btn-danger {
+        background-color: var(--danger);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background-color: #c1121f;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(230, 57, 70, 0.2);
+    }
+
+    .btn-secondary {
+        background-color: #f0f0f0;
+        color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+        background-color: #e0e0e0;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .delete-container {
+            padding: 25px;
+            margin: 20px;
+        }
+        
+        .btn-container {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="delete-container">
+    <h2 class="delete-title">Delete Booking</h2>
+    
+    <p class="delete-message">Are you sure you want to delete this booking?</p>
+    
+    <div class="booking-details">
+        <p><strong>Customer:</strong> {{ booking.customer_name }}</p>
+        <p><strong>PS Type:</strong> {{ booking.get_ps_type_display }}</p>
+        <p><strong>Date:</strong> {{ booking.date }}</p>
+        <p><strong>Time:</strong> {{ booking.time }}</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="btn-container">
+            <a href="{% url 'booking_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

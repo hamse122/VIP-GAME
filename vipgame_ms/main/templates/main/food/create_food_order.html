@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Create Food Order{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pos-container {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    .category-tabs {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .category-tab {
+        padding: 10px 15px;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+    }
+    .category-tab.active {
+        border-bottom: 3px solid #4e73df;
+        color: #4e73df;
+        font-weight: 600;
+    }
+    .category-tab:hover:not(.active) {
+        background-color: #f1f1f1;
+    }
+    .food-item-card {
+        border: none;
+        border-radius: 10px;
+        transition: transform 0.2s;
+        cursor: pointer;
+        height: 100%;
+    }
+    .food-item-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .food-item-img {
+        height: 120px;
+        object-fit: cover;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+    }
+    .order-summary {
+        background: #fff;
+        border-radius: 10px;
+        height: 100%;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .order-item {
+        border-bottom: 1px solid #eee;
+        padding: 10px 0;
+    }
+    .quantity-control {
+        width: 80px;
+    }
+    .total-display {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #4e73df;
+    }
+    .customer-info-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="pos-container p-3">
+        <div class="row">
+            <!-- Food Items Section -->
+            <div class="col-md-8">
+                <div class="customer-info-card mb-3 p-3">
+                    <h5 class="mb-3">Customer Information</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ order_form.customer_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ order_form.phone|as_crispy_field }}
+                            </div>
+                        </div>
+                </div>
+                
+                <!-- Category Tabs -->
+                <div class="category-tabs mb-3 p-2 d-flex overflow-auto">
+                    {% for category in categories %}
+                    <div class="category-tab {% if forloop.first %}active{% endif %}" 
+                         data-category="{{ category.id }}">
+                        {{ category.name }}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Food Items Grid -->
+                <div class="row">
+                    {% for item in food_items %}
+                    <div class="col-md-3 mb-3 food-item" data-category="{{ item.category.id }}">
+                        <div class="food-item-card card">
+                            {% if item.image %}
+                            <img src="{{ item.image.url }}" class="food-item-img card-img-top" alt="{{ item.name }}">
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="card-title">{{ item.name }}</h6>
+                                <p class="card-text text-muted small mb-1">{{ item.description|truncatechars:50 }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong class="text-primary">${{ item.price }}</strong>
+                                    <input type="number" name="item_{{ item.id }}" min="0" value="0" 
+                                           class="form-control form-control-sm quantity-control">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Order Summary Section -->
+            <div class="col-md-4">
+                <div class="order-summary p-3">
+                    <h5 class="mb-3">Order Summary</h5>
+                    <div id="order-items-list" class="mb-3">
+                        <p class="text-muted text-center py-3">No items selected</p>
+                    </div>
+                    
+                    <div class="border-top pt-2">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax (10%):</span>
+                            <span id="tax">$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Discount:</span>
+                            <span id="discount">$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between total-display">
+                            <span>Total:</span>
+                            <span id="total">$0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-check-circle"></i> Place Order
+                        </button>
+                        <a href="{% url 'food_menu' %}" class="btn btn-outline-secondary w-100 mt-2">
+                            Cancel
+                        </a>
+                    </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Category tab switching
+    $('.category-tab').click(function() {
+        $('.category-tab').removeClass('active');
+        $(this).addClass('active');
+        
+        const categoryId = $(this).data('category');
+        $('.food-item').hide();
+        $(`.food-item[data-category="${categoryId}"]`).show();
+    });
+    
+    // Show first category by default
+    $('.food-item').hide();
+    $('.food-item[data-category="1"]').show();
+    
+    // Update order summary when quantities change
+    $('.quantity-control').on('change', function() {
+        updateOrderSummary();
+    });
+    
+    function updateOrderSummary() {
+        let subtotal = 0;
+        let items = [];
+        
+        $('.quantity-control').each(function() {
+            const quantity = parseInt($(this).val());
+            if (quantity > 0) {
+                const itemName = $(this).closest('.food-item-card').find('.card-title').text();
+                const itemPrice = parseFloat($(this).closest('.food-item-card').find('.text-primary').text().replace('$', ''));
+                const itemTotal = itemPrice * quantity;
+                
+                items.push({
+                    name: itemName,
+                    quantity: quantity,
+                    price: itemPrice,
+                    total: itemTotal
+                });
+                
+                subtotal += itemTotal;
+            }
+        });
+        
+        const tax = subtotal * 0.1; // 10% tax
+        const total = subtotal + tax;
+        
+        const orderList = $('#order-items-list');
+        orderList.empty();
+        
+        if (items.length > 0) {
+            items.forEach(item => {
+                orderList.append(`
+                    <div class="order-item">
+                        <div class="d-flex justify-content-between">
+                            <span>${item.name} x ${item.quantity}</span>
+                            <span>$${item.total.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `);
+            });
+        } else {
+            orderList.html('<p class="text-muted text-center py-3">No items selected</p>');
+        }
+        
+        $('#subtotal').text('$' + subtotal.toFixed(2));
+        $('#tax').text('$' + tax.toFixed(2));
+        $('#total').text('$' + total.toFixed(2));
+    }
+});
+</script>
+{% endblock %}

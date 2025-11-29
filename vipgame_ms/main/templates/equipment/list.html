@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Equipment List{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;
+        --secondary: #9d4edd;
+        --accent: #ff9e00;
+        --dark: #212529;
+        --darker: #1a1a1a;
+        --light: #f8f9fa;
+        --neon: #00f5d4;
+    }
+
+    .card-container {
+        max-width: 1350px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+    }
+
+    .card-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table th {
+        background-color: var(--primary);
+        color: white;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    .table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        vertical-align: middle;
+    }
+
+    .table tr:hover td {
+        background-color: rgba(123, 44, 191, 0.03);
+    }
+
+    .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .bg-success {
+        background-color: #2ec8a6 !important;
+    }
+
+    .bg-warning {
+        background-color: var(--accent) !important;
+        color: var(--darker);
+    }
+
+    .bg-danger {
+        background-color: #ff6b6b !important;
+    }
+
+    .bg-secondary {
+        background-color: #6c757d !important;
+    }
+
+    .bi {
+        margin-right: 5px;
+    }
+
+    @media (max-width: 768px) {
+        .card-container {
+            padding: 20px;
+            margin: 20px;
+        }
+        
+        .card-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .table {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<div class="card-container">
+    <div class="card-header">
+        <h3 class="card-title">Equipment List</h3>
+        <div class="card-tools">
+            <a href="{% url 'add_equipment' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Equipment
+            </a>
+        </div>
+    </div>
+    
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Purchase Date</th>
+                    <th>Last Maintenance</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for equipment in equipment_list %}
+                <tr>
+                    <td>{{ equipment.name }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if equipment.status == 'working' %}bg-success
+                            {% elif equipment.status == 'maintenance' %}bg-warning
+                            {% elif equipment.status == 'broken' %}bg-danger
+                            {% else %}bg-secondary{% endif %}">
+                            {{ equipment.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ equipment.purchase_date|default:"-" }}</td>
+                    <td>{{ equipment.last_maintenance|default:"-" }}</td>
+                    <td>
+                        <a href="{% url 'edit_equipment' equipment.pk %}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No equipment found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

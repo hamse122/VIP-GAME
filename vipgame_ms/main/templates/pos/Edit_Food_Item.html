@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit Food Item{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;
+        --secondary: #9d4edd;
+        --accent: #ff9e00;
+        --dark: #212529;
+        --light: #f8f9fa;
+        --success: #2ec8a6;
+    }
+
+    .form-container {
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .form-title {
+        text-align: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 30px;
+        color: var(--primary);
+        position: relative;
+    }
+
+    .form-title:after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: var(--dark);
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    input:not([type="checkbox"]), 
+    select, 
+    textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        background-color: white;
+        transition: all 0.3s ease;
+    }
+
+    input:focus, 
+    select:focus, 
+    textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(123, 44, 191, 0.2);
+        outline: none;
+    }
+
+    .image-upload-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .image-preview {
+        max-width: 200px;
+        max-height: 200px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        border: 2px dashed #e0e0e0;
+        transition: all 0.3s ease;
+    }
+
+    .image-preview:hover {
+        transform: scale(1.02);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .custom-file-upload {
+        display: inline-block;
+        padding: 10px 20px;
+        background: var(--light);
+        color: var(--dark);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        border: 1px solid #e0e0e0;
+    }
+
+    .custom-file-upload:hover {
+        background: #e9ecef;
+    }
+
+    #id_image {
+        display: none;
+    }
+
+    .form-check-input {
+        width: 50px;
+        height: 25px;
+        cursor: pointer;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--success);
+        border-color: var(--success);
+    }
+
+    .btn-container {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .btn-secondary {
+        background: #f0f0f0;
+        color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+        background: #e0e0e0;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 25px;
+            margin: 20px;
+        }
+        
+        .btn-container {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="form-container">
+    <h2 class="form-title">Edit Food Item</h2>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    {{ form.category }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Item Name</label>
+                    {{ form.name }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            {{ form.description }}
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Price</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        {{ form.price }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Availability</label>
+                    <div class="d-flex align-items-center">
+                        <div class="form-check form-switch me-3">
+                            {{ form.is_available }}
+                        </div>
+                        <span id="availability-status" class="badge rounded-pill 
+                            {% if form.instance.is_available %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if form.instance.is_available %}Available{% else %}Unavailable{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Item Image</label>
+            <div class="image-upload-container">
+                {% if form.instance.image %}
+                    <img id="image-preview" class="image-preview" src="{{ form.instance.image.url }}" alt="Current Image">
+                {% else %}
+                    <img id="image-preview" class="image-preview" src="#" alt="Preview" style="display: none;">
+                {% endif %}
+                <label for="id_image" class="custom-file-upload">
+                    <i class="fas fa-upload me-2"></i>Choose New Image
+                </label>
+                {{ form.image }}
+                <small class="text-muted mt-2">Click to upload a new image (max 2MB)</small>
+            </div>
+        </div>
+        
+        <div class="btn-container">
+            <a href="{% url 'manage_menu' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Update Item</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Image preview functionality
+    document.getElementById('id_image').addEventListener('change', function(event) {
+        const preview = document.getElementById('image-preview');
+        const file = event.target.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = function() {
+            preview.src = reader.result;
+            preview.style.display = 'block';
+        }
+        
+        if (file) {
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Availability toggle
+    document.getElementById('id_is_available').addEventListener('change', function() {
+        const status = document.getElementById('availability-status');
+        if (this.checked) {
+            status.textContent = 'Available';
+            status.classList.remove('bg-secondary');
+            status.classList.add('bg-success');
+        } else {
+            status.textContent = 'Unavailable';
+            status.classList.remove('bg-success');
+            status.classList.add('bg-secondary');
+        }
+    });
+</script>
+{% endblock %}

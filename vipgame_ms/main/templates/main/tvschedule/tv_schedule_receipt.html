@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% block title %}TV Schedule Receipt{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;    /* Deep purple */
+        --secondary: #9d4edd;   /* Lighter purple */
+        --accent: #ff9e00;      /* Vibrant orange */
+        --dark: #212529;        /* Dark gray */
+        --darker: #1a1a1a;      /* Almost black */
+        --light: #f8f9fa;      /* Light gray */
+        --neon: #00f5d4;        /* Neon teal */
+    }
+
+    .receipt-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .company-logo {
+        display: block;
+        margin: 0 auto 20px;
+        max-height: 80px;
+        width: auto;
+    }
+
+    .receipt-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .receipt-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--primary);
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .receipt-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 3px;
+    }
+
+    .business-info {
+        margin-bottom: 25px;
+    }
+
+    .business-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+
+    .business-details {
+        color: var(--dark);
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .receipt-section {
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #e0e0e0;
+    }
+
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .receipt-label {
+        font-weight: 500;
+        color: var(--dark);
+    }
+
+    .receipt-value {
+        font-weight: 400;
+    }
+
+    .badge {
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .badge-active {
+        background-color: rgba(46, 200, 166, 0.2);
+        color: #25a38a;
+    }
+
+    .badge-open {
+        background-color: rgba(255, 193, 7, 0.2);
+        color: #ff9800;
+    }
+
+    .badge-paid {
+        background-color: rgba(123, 44, 191, 0.2);
+        color: var(--primary);
+    }
+
+    .badge-inactive {
+        background-color: rgba(244, 67, 54, 0.2);
+        color: #f44336;
+    }
+
+    .total-row {
+        font-size: 1.1rem;
+        font-weight: 700;
+        padding-top: 15px;
+        border-top: 2px solid var(--primary);
+    }
+
+    .btn-container {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .btn-secondary {
+        background-color: #f0f0f0;
+        color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+        background-color: #e0e0e0;
+        transform: translateY(-2px);
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .receipt-container, .receipt-container * {
+            visibility: visible;
+        }
+        .receipt-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            box-shadow: none;
+        }
+        .btn-container {
+            display: none;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .receipt-container {
+            padding: 25px;
+            margin: 20px;
+        }
+        
+        .btn-container {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="receipt-container">
+    <!-- Company Logo -->
+    <img src="/static/images/0.png" alt="VIP Game MS Logo" class="company-logo">
+    
+    <div class="receipt-header">
+        <h2 class="receipt-title">TV Game Center Receipt</h2>
+        <div class="business-info">
+            <div class="business-name">VIP Game MS</div>
+            <div class="business-details">
+                <p>123 Game Street</p>
+                <p>City, Country</p>
+                <p>Phone: +1234567890</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="receipt-section">
+        <div class="receipt-row">
+            <span class="receipt-label"><strong>Receipt #:</strong></span>
+            <span class="receipt-value">{{ schedule.id }}</span>
+        </div>
+        <div class="receipt-row">
+            <span class="receipt-label"><strong>Date & Time:</strong></span>
+            <span class="receipt-value">{{ schedule.date }} at {{ schedule.start_time }}</span>
+        </div>
+    </div>
+    
+    <div class="receipt-section">
+        <h5>Schedule Details</h5>
+        <div class="receipt-row">
+            <span class="receipt-label">TV Channel:</span>
+            <span class="receipt-value">{{ schedule.tv_channel }}</span>
+        </div>
+        <div class="receipt-row">
+            <span class="receipt-label">Time Slot:</span>
+            <span class="receipt-value">{{ schedule.start_time }} - {{ schedule.end_time }}</span>
+        </div>
+        <div class="receipt-row">
+            <span class="receipt-label">Duration:</span>
+            <span class="receipt-value">{{ schedule.duration }}</span>
+        </div>
+        <div class="receipt-row">
+            <span class="receipt-label">Status:</span>
+            <span class="badge badge-{{ schedule.status }}">
+                {{ schedule.get_status_display }}
+            </span>
+        </div>
+    </div>
+    
+    <div class="receipt-section">
+        <div class="receipt-row total-row">
+            <span class="receipt-label">Total Amount:</span>
+            <span class="receipt-value">${{ schedule.amount }}</span>
+        </div>
+    </div>
+    
+    <div class="btn-container">
+        <button class="btn btn-primary" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print Receipt
+        </button>
+        <a href="{% url 'tv_schedule_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to List
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Inventory Items</h3>
+        <div class="card-tools">
+            <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle" type="button" id="categoryDropdown" data-toggle="dropdown">
+                    {% if selected_category %}
+                        {{ categories.get(id=selected_category).name }}
+                    {% else %}
+                        All Categories
+                    {% endif %}
+                </button>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="?">All Categories</a>
+                    <div class="dropdown-divider"></div>
+                    {% for cat in categories %}
+                    <a class="dropdown-item" href="?category={{ cat.id }}">{{ cat.name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            <a href="{% url 'add_inventory_item' %}" class="btn btn-primary ml-2">
+                <i class="fas fa-plus"></i> Add Item
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Value</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr class="{% if item.is_low_stock %}table-warning{% endif %}">
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.category|default:"-" }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.total_value|floatformat:2 }}</td>
+                    <td>
+                        {% if item.is_low_stock %}
+                        <span class="badge bg-danger">Low Stock</span>
+                        {% else %}
+                        <span class="badge bg-success">In Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'inventory_detail' item.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'edit_inventory_item' item.pk %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No inventory items found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Food Menu{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Food Menu</h2>
+    <a href="{% url 'food_order_list' %}" class="btn btn-primary">
+        <i class="bi bi-list-ul"></i> View Orders
+    </a>
+</div>
+
+<div class="row">
+    {% for category in categories %}
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">{{ category.name }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for item in food_items %}
+                    {% if item.category == category %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            {% if item.image %}
+                            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">{{ item.name }}</h5>
+                                <p class="card-text">{{ item.description }}</p>
+                                <p class="card-text"><strong>Price: ${{ item.price }}</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="text-center mt-4">
+    <a href="{% url 'create_food_order' %}" class="btn btn-success btn-lg">
+        <i class="bi bi-cart-plus"></i> Create New Order
+    </a>
+</div>
+{% endblock %}

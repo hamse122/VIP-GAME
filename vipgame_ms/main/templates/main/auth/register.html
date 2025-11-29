@@ -1,0 +1,175 @@
+{% load crispy_forms_tags %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #7b2cbf;    /* VIP Game Center purple */
+        --secondary: #9d4edd;  /* Lighter purple */
+        --accent: #ff9e00;     /* Vibrant orange */
+        --dark: #1a1a2e;       /* Dark blue for backgrounds */
+        --light: #f8f9fa;      /* Light gray */
+    }
+    
+    body {
+        font-family: 'Nunito', sans-serif;
+        background-color: #f5f7fa;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        background-image: linear-gradient(135deg, rgba(123, 44, 191, 0.05), rgba(255, 158, 0, 0.05));
+    }
+    
+    .registration-container {
+        max-width: 500px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 1rem;
+        animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+        border-bottom: none;
+    }
+    
+    .card-header h4 {
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .card-body {
+        padding: 2rem;
+        background-color: white;
+    }
+    
+    /* Crispy Forms Styling */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    label {
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-control {
+        padding: 0.75rem 1rem;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.25rem rgba(123, 44, 191, 0.15);
+    }
+    
+    .btn-register {
+        width: 100%;
+        padding: 0.75rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border: none;
+        border-radius: 8px;
+        color: white;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(123, 44, 191, 0.4);
+        background: linear-gradient(135deg, var(--secondary), var(--primary));
+    }
+    
+    .login-link {
+        color: var(--primary);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .login-link:hover {
+        color: var(--secondary);
+        text-decoration: underline;
+    }
+    
+    .border-top {
+        border-color: rgba(0, 0, 0, 0.1) !important;
+    }
+    
+    /* Error message styling */
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    
+    .is-invalid {
+        border-color: #dc3545 !important;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 576px) {
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .card-header {
+            padding: 1.25rem;
+        }
+        
+        .registration-container {
+            padding: 0.5rem;
+        }
+    }
+</style>
+
+{% block content %}
+<div class="registration-container mx-auto">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0"><i class="bi bi-person-plus me-2"></i>Create Your Account</h4>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn btn-register">
+                    <i class="bi bi-person-check me-2"></i>Register
+                </button>
+            </form>
+            <div class="mt-4 pt-3 text-center border-top">
+                <p class="mb-0">Already have an account? <a href="{% url 'login' %}" class="login-link">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

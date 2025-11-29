@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load custom_filters %}  <!-- Add this line to load your custom filters -->
+
+{% block title %}Edit Food Order{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Edit Food Order #{{ order.id }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <h6>Customer Information</h6>
+                        {{ order_form|crispy }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6>Order Items</h6>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for category in categories %}
+                                        <tr class="table-secondary">
+                                            <td colspan="3"><strong>{{ category.name }}</strong></td>
+                                        </tr>
+                                        {% for item in food_items %}
+                                            {% if item.category == category %}
+                                            <tr>
+                                                <td>
+                                                    <strong>{{ item.name }}</strong>
+                                                    <p class="small text-muted mb-0">{{ item.description }}</p>
+                                                </td>
+                                                <td>${{ item.price|floatformat:2 }}</td>
+                                                <td>
+                                                    <input type="number" name="item_{{ item.id }}" min="0" 
+                                                           value="{{ order_items|get_item:item.id }}" 
+                                                           class="form-control quantity-input" style="width: 80px;">
+                                                </td>
+                                            </tr>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                        <a href="{% url 'food_order_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Update Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Order Summary</h5>
+            </div>
+            <div class="card-body">
+                <div id="order-summary">
+                    <p class="text-muted">Loading order summary...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    function updateOrderSummary() {
+        let total = 0;
+        let items = [];
+        
+        $('.quantity-input').each(function() {
+            const quantity = parseInt($(this).val()) || 0;
+            if (quantity > 0) {
+                const itemName = $(this).closest('tr').find('td:first strong').text();
+                const itemPrice = parseFloat($(this).closest('tr').find('td:nth-child(2)').text().replace('$', ''));
+                const itemTotal = itemPrice * quantity;
+                
+                items.push({
+                    name: itemName,
+                    quantity: quantity,
+                    price: itemPrice,
+                    total: itemTotal
+                });
+                
+                total += itemTotal;
+            }
+        });
+        
+        const summary = $('#order-summary');
+        summary.empty();
+        
+        if (items.length > 0) {
+            items.forEach(item => {
+                summary.append(`
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>${item.name} x ${item.quantity}</span>
+                        <span>$${item.total.toFixed(2)}</span>
+                    </div>
+                `);
+            });
+            
+            summary.append(`
+                <hr>
+                <div class="d-flex justify-content-between fw-bold">
+                    <span>Total:</span>
+                    <span>$${total.toFixed(2)}</span>
+                </div>
+            `);
+        } else {
+            summary.html('<p class="text-muted">No items selected</p>');
+        }
+    }
+    
+    $('.quantity-input').on('change', updateOrderSummary);
+    updateOrderSummary();
+});
+</script>
+{% endblock %}

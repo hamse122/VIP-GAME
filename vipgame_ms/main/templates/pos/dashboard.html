@@ -1,0 +1,628 @@
+    {% extends 'base.html' %}
+
+    {% block title %}POS Dashboard{% endblock %}
+
+    {% block content %}
+    <style>
+        :root {
+            --primary: #7b2cbf;    /* Deep purple */
+            --secondary: #9d4edd;   /* Lighter purple */
+            --accent: #ff9e00;      /* Vibrant orange */
+            --dark: #212529;        /* Dark gray */
+            --darker: #1a1a1a;      /* Almost black */
+            --light: #f8f9fa;      /* Light gray */
+            --neon: #00f5d4;        /* Neon teal */
+        }
+
+        .dashboard-container {
+            max-width: 95%;
+            margin: 20px auto;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .card:hover {
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 16px 24px;
+            border-radius: 16px 16px 0 0 !important;
+            border-bottom: none;
+        }
+
+        .card-header h5 {
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-header h5 i {
+            margin-right: 10px;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Menu Tabs */
+        .nav-tabs {
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 12px 20px;
+            margin-right: 8px;
+            border-radius: 10px 10px 0 0;
+            background-color: rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs .nav-link.active {
+            background-color: white;
+            color: var(--primary);
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .nav-tabs .nav-link:hover:not(.active) {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Menu Items */
+        .menu-item-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .menu-item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-item-img {
+            height: 160px;
+            width: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item-card:hover .menu-item-img {
+            transform: scale(1.03);
+        }
+
+        .menu-item-body {
+            padding: 16px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-item-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--darker);
+        }
+
+        .menu-item-price {
+            background-color: rgba(46, 200, 166, 0.1);
+            color: #25a38a;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .menu-item-desc {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            flex-grow: 1;
+        }
+
+        .add-to-order-btn {
+            background-color: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 8px 0;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-order-btn:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Order Section */
+        .order-item {
+            padding: 12px;
+            margin-bottom: 12px;
+            background-color: rgba(0, 0, 0, 0.02);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .order-item:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .quantity-control {
+            background-color: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            background-color: white;
+            border: none;
+            padding: 4px 10px;
+            transition: all 0.2s ease;
+        }
+
+        .quantity-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .quantity-display {
+            min-width: 30px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .remove-item-btn {
+            color: #dc3545;
+            background: none;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .remove-item-btn:hover {
+            color: #b02a37;
+        }
+
+        .order-total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Active Orders */
+        .active-order {
+            padding: 16px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .active-order:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        .order-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+
+        .status-pending {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+
+        .status-preparing {
+            background-color: rgba(13, 110, 253, 0.1);
+            color: #0d6efd;
+        }
+
+        .status-completed {
+            background-color: rgba(25, 135, 84, 0.1);
+            color: #198754;
+        }
+
+        /* Form Elements */
+        .form-control {
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            padding: 10px 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(123, 44, 191, 0.2);
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success {
+            background-color: var(--primary);
+            border: none;
+        }
+
+        .btn-success:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-danger {
+            border: 1px solid #dc3545;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* Empty States */
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 992px) {
+            .dashboard-container {
+                max-width: 100%;
+                padding: 0 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .card-header .d-flex {
+                flex-direction: column;
+            }
+
+            .input-group {
+                width: 100% !important;
+                margin-top: 10px;
+            }
+
+            .nav-tabs .nav-link {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+
+    <div class="dashboard-container">
+        <div class="row">
+            <!-- Menu Section -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5><i class="bi bi-menu-button-wide"></i> Menu Categories</h5>
+                            <div class="input-group" style="width: 300px;">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" placeholder="Search menu items...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Category Tabs -->
+                        <ul class="nav nav-tabs" id="menuTabs" role="tablist">
+                            {% for category in categories %}
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link {% if forloop.first %}active{% endif %}" 
+                                        id="{{ category.name|slugify }}-tab" 
+                                        data-bs-toggle="tab" 
+                                        data-bs-target="#{{ category.name|slugify }}" 
+                                        type="button" role="tab">
+                                    <i class="bi {{ category.icon|default:'bi-egg-fried' }}"></i> {{ category.name }}
+                                </button>
+                            </li>
+                            {% endfor %}
+                        </ul>
+
+                        <!-- Tab Content -->
+                        <div class="tab-content mt-3" id="menuTabsContent">
+                            {% for category in categories %}
+                            <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" 
+                                id="{{ category.name|slugify }}" role="tabpanel">
+                                <div class="row">
+                                    {% for item in food_items %}
+                                    {% if item.category == category %}
+                                    <div class="col-md-4 mb-4">
+                                        <div class="menu-item-card">
+                                            <div class="menu-item-img-container" style="height: 160px; overflow: hidden;">
+                                                {% if item.image %}
+                                                <img src="{{ item.image.url }}" class="menu-item-img" alt="{{ item.name }}">
+                                                {% else %}
+                                                <div class="h-100 w-100 d-flex align-items-center justify-content-center bg-light">
+                                                    <i class="bi {{ category.icon|default:'bi-egg-fried' }} text-muted" style="font-size: 3rem;"></i>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="menu-item-body">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <h6 class="menu-item-title">{{ item.name }}</h6>
+                                                    <span class="menu-item-price">${{ item.price }}</span>
+                                                </div>
+                                                <p class="menu-item-desc">{{ item.description|default:"Item description"|truncatechars:60 }}</p>
+                                                <button class="btn add-to-order-btn add-to-order" data-item-id="{{ item.id }}">
+                                                    <i class="bi bi-plus-circle me-1"></i> Add to Order
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    {% empty %}
+                                    <div class="col-12">
+                                        <div class="empty-state">
+                                            <i class="bi bi-exclamation-circle"></i>
+                                            <p class="mt-2">No items in this category</p>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Section -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-cart3"></i> Current Order</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="order-form" method="post" action="{% url 'create_order' %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="customer_name" class="form-label"><i class="bi bi-person me-1"></i> Customer Name</label>
+                                <input type="text" class="form-control" id="customer_name" name="customer_name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="phone" class="form-label"><i class="bi bi-telephone me-1"></i> Phone</label>
+                                <input type="text" class="form-control" id="phone" name="phone">
+                            </div>
+                            
+                            <div id="order-items" class="mb-3">
+                                <div class="empty-state py-4" id="empty-order-message">
+                                    <i class="bi bi-cart-x"></i>
+                                    <p class="mt-2">Your order is empty</p>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                                <span class="fw-bold"><i class="bi bi-currency-dollar me-1"></i> Total:</span>
+                                <span id="order-total" class="order-total">$0.00</span>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-circle me-1"></i> Place Order
+                                </button>
+                                <button type="button" class="btn btn-outline-danger" id="clear-order">
+                                    <i class="bi bi-x-circle me-1"></i> Clear Order
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Active Orders -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5><i class="bi bi-clock-history"></i> Active Orders</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% for order in active_orders %}
+                        <div class="active-order">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="d-flex align-items-center mb-1">
+                                        <span class="order-status status-{{ order.status }}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                        <strong class="ms-2">#{{ order.id }}</strong>
+                                    </div>
+                                    <div class="small text-muted">
+                                        <i class="bi bi-person me-1"></i>{{ order.customer_name }}
+                                        <span class="mx-2">|</span>
+                                        <i class="bi bi-clock me-1"></i>{{ order.created_at|timesince }} ago
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold text-success">${{ order.total_amount }}</div>
+                                    <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-inbox"></i>
+                            <p class="mt-2">No active orders</p>
+                        </div>
+                        {% endfor %}
+                        {% if active_orders %}
+                        <div class="p-3 text-center">
+                            <a href="{% url 'order_list' %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-list-ul me-1"></i> View All Orders
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% block extra_js %}
+    <script>
+    $(document).ready(function() {
+        let orderItems = [];
+        
+        // Add to order button click handler
+        $('.add-to-order').click(function() {
+            const itemId = $(this).data('item-id');
+            const itemCard = $(this).closest('.menu-item-card');
+            const itemName = itemCard.find('.menu-item-title').text();
+            const itemPrice = parseFloat(itemCard.find('.menu-item-price').text().replace('$', ''));
+            
+            const existingItem = orderItems.find(item => item.id == itemId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                orderItems.push({
+                    id: itemId,
+                    name: itemName,
+                    price: itemPrice,
+                    quantity: 1
+                });
+            }
+            
+            updateOrderDisplay();
+            
+            // Add visual feedback
+            const $button = $(this);
+            $button.html('<i class="bi bi-check-circle me-1"></i> Added');
+            $button.removeClass('add-to-order-btn').addClass('btn-success');
+            setTimeout(() => {
+                $button.html('<i class="bi bi-plus-circle me-1"></i> Add to Order');
+                $button.removeClass('btn-success').addClass('add-to-order-btn');
+            }, 1000);
+        });
+        
+        // Update order display function
+        function updateOrderDisplay() {
+            const orderItemsContainer = $('#order-items');
+            orderItemsContainer.empty();
+            
+            if (orderItems.length === 0) {
+                orderItemsContainer.html(`
+                    <div class="empty-state py-4" id="empty-order-message">
+                        <i class="bi bi-cart-x"></i>
+                        <p class="mt-2">Your order is empty</p>
+                    </div>
+                `);
+                $('#order-total').text('$0.00');
+                return;
+            }
+            
+            let total = 0;
+            let formHtml = '';
+            
+            orderItems.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                orderItemsContainer.append(`
+                    <div class="order-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="quantity-control me-2">
+                                    <button type="button" class="quantity-btn adjust-quantity" data-item-id="${item.id}" data-action="decrease">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                    <span class="quantity-display">${item.quantity}</span>
+                                    <button type="button" class="quantity-btn adjust-quantity" data-item-id="${item.id}" data-action="increase">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">${item.name}</div>
+                                    <small class="text-muted">$${item.price.toFixed(2)} each</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="fw-bold me-2">$${itemTotal.toFixed(2)}</span>
+                                <button type="button" class="btn btn-sm remove-item-btn remove-item" data-item-id="${item.id}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `);
+                
+                formHtml += `<input type="hidden" name="item_${item.id}" value="${item.quantity}">`;
+            });
+            
+            orderItemsContainer.append(formHtml);
+            $('#order-total').text('$' + total.toFixed(2));
+        }
+        
+        // Remove item handler
+        $(document).on('click', '.remove-item', function() {
+            const itemId = $(this).data('item-id');
+            orderItems = orderItems.filter(item => item.id != itemId);
+            updateOrderDisplay();
+        });
+        
+        // Adjust quantity handler
+        $(document).on('click', '.adjust-quantity', function() {
+            const itemId = $(this).data('item-id');
+            const action = $(this).data('action');
+            const item = orderItems.find(item => item.id == itemId);
+            
+            if (action === 'increase') {
+                item.quantity++;
+            } else if (action === 'decrease') {
+                item.quantity--;
+                if (item.quantity <= 0) {
+                    orderItems = orderItems.filter(i => i.id != itemId);
+                }
+            }
+            
+            updateOrderDisplay();
+        });
+        
+        // Clear order handler
+        $('#clear-order').click(function() {
+            if (orderItems.length > 0 && confirm('Are you sure you want to clear the current order?')) {
+                orderItems = [];
+                updateOrderDisplay();
+                $('#customer_name').val('');
+                $('#phone').val('');
+            }
+        });
+        
+        // Form submission handler
+        $('#order-form').submit(function(e) {
+            if (orderItems.length === 0) {
+                e.preventDefault();
+                alert('Please add items to the order before submitting.');
+            }
+        });
+    });
+    </script>
+    {% endblock %}
+    {% endblock %}

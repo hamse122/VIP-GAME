@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">Recent Transactions</h3>
+                <div class="card-actions d-flex gap-2">
+                    <button id="refresh-btn" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-light dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            Filter
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="filterDropdown">
+                            <li><a class="dropdown-item" href="#" data-filter="all">All Transactions</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" data-filter="IN">Inbound Only</a></li>
+                            <li><a class="dropdown-item" href="#" data-filter="OUT">Outbound Only</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped table-borderless mb-0" id="transactions-table">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Date</th>
+                                <th>Item</th>
+                                <th>Type</th>
+                                <th class="text-end">Qty</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in recent_transactions %}
+                            <tr data-type="{{ transaction.transaction_type }}">
+                                <td class="ps-4">
+                                    <div class="fw-semibold">{{ transaction.created_at|date:"M d" }}</div>
+                                    <small class="text-muted">{{ transaction.created_at|date:"H:i" }}</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if transaction.item.image %}
+                                        <div class="avatar avatar-xs me-2">
+                                            <img src="{{ transaction.item.image.url }}" class="rounded" alt="{{ transaction.item.name }}">
+                                        </div>
+                                        {% endif %}
+                                        {{ transaction.item.name }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge {% if transaction.transaction_type == 'IN' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ transaction.get_transaction_type_display }}
+                                    </span>
+                                </td>
+                                <td class="text-end">{{ transaction.quantity }}</td>
+                                <td>
+                                    {% if transaction.notes %}
+                                    <span class="d-inline-block text-truncate" style="max-width: 150px;" data-bs-toggle="tooltip" title="{{ transaction.notes }}">
+                                        {{ transaction.notes }}
+                                    </span>
+                                    {% else %}-{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Quick Actions</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-column flex-md-row flex-wrap gap-3">
+                    <a href="{% url 'add_inventory_item' %}" class="btn btn-primary btn-hover-scale">
+                        <i class="bi bi-plus-circle me-2"></i> Add New Item
+                    </a>
+                    <a href="{% url 'record_transaction' %}" class="btn btn-success btn-hover-scale">
+                        <i class="bi bi-arrow-left-right me-2"></i> Record Transaction
+                    </a>
+                    <a href="{% url 'inventory_list' %}" class="btn btn-info btn-hover-scale position-relative">
+                        <i class="bi bi-list-ul me-2"></i> View All Items
+                        {% if low_stock_count %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">
+                            {{ low_stock_count }}+
+                        </span>
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-hover-scale {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-hover-scale:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .avatar {
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .avatar img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: cover;
+    }
+    #transactions-table tbody tr {
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    #transactions-table tbody tr:hover {
+        background-color: rgba(13,110,253,0.05) !important;
+    }
+    @media (max-width: 576px) {
+        td:nth-child(5) {
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Filter functionality
+    const filterLinks = document.querySelectorAll('.dropdown-item[data-filter]');
+    filterLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const filterValue = this.getAttribute('data-filter');
+            const rows = document.querySelectorAll('#transactions-table tbody tr');
+            
+            rows.forEach(row => {
+                if (filterValue === 'all') {
+                    row.style.display = '';
+                } else {
+                    row.style.display = row.getAttribute('data-type') === filterValue ? '' : 'none';
+                }
+            });
+
+            document.querySelector('#filterDropdown').textContent = this.textContent;
+        });
+    });
+
+    // Refresh button
+    const refreshBtn = document.getElementById('refresh-btn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function () {
+            window.location.reload();
+        });
+    }
+
+    // Row click functionality
+    document.querySelectorAll('#transactions-table tbody tr').forEach(row => {
+        row.addEventListener('click', function () {
+            console.log('Navigate to transaction detail');
+            // Implement navigation logic here
+        });
+    });
+});
+</script>
+{% endblock %}

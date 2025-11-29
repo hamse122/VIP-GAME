@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;
+        --secondary: #9d4edd;
+        --accent: #ff9e00;
+        --dark: #212529;
+        --light: #f8f9fa;
+        --success: #28a745;
+        --danger: #dc3545;
+    }
+
+    .card-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    .modern-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .card-header {
+        background: white;
+        border-bottom: 1px solid rgba(0,0,0,0.08);
+        padding: 20px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .btn-modern {
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .modern-table thead th {
+        background-color: var(--light);
+        color: var(--dark);
+        font-weight: 600;
+        padding: 15px;
+        border-bottom: 2px solid rgba(0,0,0,0.05);
+    }
+
+    .modern-table tbody td {
+        padding: 15px;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        vertical-align: middle;
+    }
+
+    .modern-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .modern-table tbody tr:hover {
+        background-color: rgba(123, 44, 191, 0.03);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-edit {
+        background-color: rgba(123, 44, 191, 0.1);
+        color: var(--primary);
+    }
+
+    .btn-edit:hover {
+        background-color: rgba(123, 44, 191, 0.2);
+    }
+
+    .btn-delete {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: var(--danger);
+    }
+
+    .btn-delete:hover {
+        background-color: rgba(220, 53, 69, 0.2);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+
+    @media (max-width: 768px) {
+        .card-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .modern-table {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<div class="card-container">
+    <div class="modern-card">
+        <div class="card-header">
+            <h3 class="card-title">Inventory Categories</h3>
+            <a href="{% url 'add_category' %}" class="btn btn-modern btn-primary">
+                <i class="fas fa-plus"></i> Add Category
+            </a>
+        </div>
+        <div class="card-body">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Items</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td>{{ category.name }}</td>
+                        <td>{{ category.item_count }}</td>
+                        <td>{{ category.description|truncatechars:50 }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'edit_category' category.pk %}" class="btn btn-modern btn-sm btn-edit">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="{% url 'delete_category' category.pk %}" class="btn btn-modern btn-sm btn-delete">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="empty-state">No categories found. Add your first category to get started.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

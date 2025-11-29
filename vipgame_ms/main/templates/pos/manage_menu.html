@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Menu{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;    /* Deep purple */
+        --secondary: #9d4edd;   /* Lighter purple */
+        --accent: #ff9e00;      /* Vibrant orange */
+        --dark: #212529;        /* Dark gray */
+        --darker: #1a1a1a;      /* Almost black */
+        --light: #f8f9fa;      /* Light gray */
+        --neon: #00f5d4;        /* Neon teal */
+    }
+
+    .menu-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .menu-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .menu-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .menu-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 3px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .btn-outline-secondary {
+        border: 1px solid #e0e0e0;
+        background-color: transparent;
+        color: var(--dark);
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #f0f0f0;
+    }
+
+    .btn-outline-primary {
+        border: 1px solid var(--primary);
+        background-color: transparent;
+        color: var(--primary);
+    }
+
+    .btn-outline-primary:hover {
+        background-color: rgba(123, 44, 191, 0.1);
+    }
+
+    .category-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .category-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--darker);
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table th {
+        background-color: #f8f9fa;
+        color: var(--darker);
+        font-weight: 600;
+        padding: 12px 15px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .table td {
+        padding: 15px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .table tr:hover td {
+        background-color: rgba(123, 44, 191, 0.03);
+    }
+
+    .food-image {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-right: 15px;
+    }
+
+    .badge {
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.8rem;
+    }
+
+    .badge-success {
+        background-color: rgba(46, 200, 166, 0.2);
+        color: #25a38a;
+    }
+
+    .badge-danger {
+        background-color: rgba(255, 107, 107, 0.2);
+        color: #dc3545;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    @media (max-width: 768px) {
+        .menu-container {
+            padding: 20px;
+        }
+        
+        .menu-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<div class="menu-container">
+    <div class="menu-header">
+        <h2 class="menu-title">Manage Menu</h2>
+        <div class="action-buttons">
+            <a href="{% url 'add_category' %}" class="btn btn-primary me-2">
+                <i class="bi bi-plus-circle"></i> Add Category
+            </a>
+            <a href="{% url 'add_food_item' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Food Item
+            </a>
+        </div>
+    </div>
+
+    {% for category in categories %}
+    <div class="category-section mb-5">
+        <div class="category-header">
+            <h4 class="category-title">{{ category.name }}</h4>
+            <a href="#" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Description</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in food_items %}
+                    {% if item.category == category %}
+                    <tr>
+                        <td class="d-flex align-items-center">
+                            {% if item.image %}
+                            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="food-image">
+                            {% endif %}
+                            <span>{{ item.name }}</span>
+                        </td>
+                        <td>{{ item.description|truncatechars:50 }}</td>
+                        <td>${{ item.price }}</td>
+                        <td>
+                            {% if item.is_available %}
+                            <span class="badge badge-success">Available</span>
+                            {% else %}
+                            <span class="badge badge-danger">Unavailable</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'edit_food_item' item.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil"></i> Edit
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

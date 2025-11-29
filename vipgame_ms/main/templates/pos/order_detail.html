@@ -1,0 +1,621 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;
+        --secondary: #9d4edd;
+        --accent: #ff9e00;
+        --dark: #212529;
+        --light: #f8f9fa;
+    }
+
+    .order-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .order-header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .order-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .order-status {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 100px;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .order-body {
+        padding: 2rem;
+    }
+
+    .order-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .meta-group h4 {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .meta-group p {
+        font-size: 1.1rem;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .order-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 2rem;
+    }
+
+    .order-table th {
+        text-align: left;
+        padding: 1rem;
+        background: var(--light);
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .order-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .order-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .order-total {
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .order-notes {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+
+    .order-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background: #f0f0f0;
+        color: var(--dark);
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-info {
+        background: #17a2b8;
+        color: white;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn + .btn {
+        margin-left: 0.75rem;
+    }
+
+    /* Receipt styles */
+    .receipt-container {
+        display: none;
+    }
+
+    .receipt {
+        margin: 0;
+        font-size: 12px;
+        position: relative;
+        font-family: 'courier';
+    }
+
+    .serif {
+        font-family: serif;
+    }
+
+    .sans-serif {
+        font-family: 'sans-serif';
+    }
+
+    .bold {
+        font-weight: 700;
+    }
+
+    .x-bold {
+        font-weight: 900;
+        text-shadow: 0px 0px 1px #000;
+    }
+
+    .hr, .hr-sm, .hr-lg {
+        border-bottom: 1.5px dashed #333;
+        margin: 10px 0;
+    }
+
+    .hr-sm {
+        width: 30%;
+        float: right;
+    }
+
+    .hr-lg {
+        width: 100%;
+    }
+
+    .col2 {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .container-ticket {
+        background: #e6e6e6;
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        padding: 50px 0;
+        box-sizing: border-box;
+    }
+
+    .container-ticket .ticket {
+        cursor: default;
+        position: relative;
+        width: 300px;
+        padding: 10px 20px;
+        background: #fff url(https://static.licdn.com/scds/common/u/images/apps/payments/textures/texture_paper_304x128_v1.png);
+        box-shadow: 0px 5px 10px rgba(0, 0, 0, .1);
+    }
+
+    .container-ticket .ticket .head-ticket {
+        text-align: center;
+        padding: 0px 17px;
+    }
+
+    .container-ticket .ticket .head-ticket p {
+        font-size: 14px;
+    }
+
+    .container-ticket .ticket .head-ticket p:nth-child(1) {
+        font-size: 18px;
+    }
+
+    .container-ticket .ticket .head-ticket p:nth-child(6), 
+    .container-ticket .ticket .head-ticket p:nth-child(7) {
+        font-size: 12px;
+        text-align: left;
+    }
+
+    .container-ticket .ticket .head-ticket .code-barre {
+        height: 50px;
+        display: flex;
+        justify-content: space-between;
+        margin-left: -17px;
+        margin-right: -17px;
+        margin-top: 5px;
+    }
+
+    .container-ticket .ticket .head-ticket .code-barre span {
+        height: 100%;
+        width: 10px;
+        display: inline-block;
+        background: #333;
+    }
+ /* RECEIPT SPECIFIC STYLES */
+ .receipt-container {
+        display: none; /* Hidden by default */
+    }
+
+    @media print {
+        /* Hide everything except receipt when printing */
+        body * {
+            visibility: hidden;
+        }
+        .receipt-container, .receipt-container * {
+            visibility: visible;
+        }
+        .receipt-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Thermal printer friendly styles */
+        body {
+            background: white !important;
+            color: black !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 12px !important;
+            line-height: 1.2 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .thermal-receipt {
+            width: 80mm; /* Standard receipt width */
+            margin: 0 auto;
+            padding: 5mm;
+            box-sizing: border-box;
+            background: white;
+            color: black;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 8px;
+        }
+
+        .receipt-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin: 5px 0;
+            text-transform: uppercase;
+        }
+
+        .receipt-subtitle {
+            font-size: 12px;
+            margin: 3px 0;
+        }
+
+        .receipt-info {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 11px;
+        }
+
+        .receipt-items {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0;
+        }
+
+        .receipt-items th {
+            text-align: left;
+            border-bottom: 1px dashed #000;
+            padding: 3px 0;
+            font-weight: bold;
+        }
+
+        .receipt-items td {
+            padding: 3px 0;
+            vertical-align: top;
+        }
+
+        .receipt-items .item-name {
+            width: 60%;
+        }
+
+        .receipt-items .item-qty {
+            width: 10%;
+            text-align: center;
+        }
+
+        .receipt-items .item-price {
+            width: 30%;
+            text-align: right;
+        }
+
+        .receipt-totals {
+            margin-top: 10px;
+            border-top: 1px dashed #000;
+            padding-top: 8px;
+        }
+
+        .receipt-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 3px 0;
+        }
+
+        .receipt-total-row.total {
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            margin-top: 15px;
+            border-top: 1px dashed #000;
+            padding-top: 10px;
+            font-size: 10px;
+        }
+
+        .barcode {
+            text-align: center;
+            margin: 10px 0;
+            font-family: 'Libre Barcode 128', cursive;
+            font-size: 24px;
+        }
+
+        /* Hide all other elements when printing */
+        .navbar, .sidebar, .order-container, .footer {
+            display: none !important;
+        }
+    }
+    /* Print-specific styles */
+    @media print {
+        /* Hide non-essential elements */
+        .order-container,
+        .navbar,
+        .sidebar {
+            display: none !important;
+        }
+        
+        /* Show receipt */
+        .receipt-container {
+            display: block !important;
+        }
+        
+        /* Remove background and shadows for print clarity */
+        .container-ticket {
+            background: #fff !important;
+            padding: 0;
+            box-shadow: none;
+            min-height: auto;
+        }
+        
+        .ticket {
+            width: 100%;
+            padding: 10px;
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: none;
+        }
+        
+        /* Optionally adjust page margins */
+        @page {
+            margin: 20mm;
+        }
+        
+        /* Remove any extra margins/padding if needed */
+        body {
+            margin: 0;
+            padding: 0;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .order-actions {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .btn-group {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="order-container">
+    <div class="order-header">
+        <h1 class="order-title">Order #{{ order.id }}</h1>
+        <span class="order-status">{{ order.get_status_display }}</span>
+    </div>
+    
+    <div class="order-body">
+        <div class="order-meta">
+            <div class="meta-group">
+                <h4>Customer</h4>
+                <p>{{ order.customer_name }}</p>
+            </div>
+            <div class="meta-group">
+                <h4>Contact</h4>
+                <p>{{ order.phone|default:"-" }}</p>
+            </div>
+            <div class="meta-group">
+                <h4>Date</h4>
+                <p>{{ order.created_at }}</p>
+            </div>
+            <div class="meta-group">
+                <h4>Staff</h4>
+                <p>{{ order.created_by.username }}</p>
+            </div>
+        </div>
+        
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.orderitem_set.all %}
+                <tr>
+                    <td>{{ item.food_item.name }}</td>
+                    <td>${{ item.food_item.price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="order-total">Total Amount</td>
+                    <td class="order-total">${{ order.total_amount }}</td>
+                </tr>
+            </tfoot>
+        </table>
+        
+        {% if order.notes %}
+        <div class="order-notes">
+            <h4>Order Notes</h4>
+            <p>{{ order.notes }}</p>
+        </div>
+        {% endif %}
+        
+        <div class="order-actions">
+            <div class="btn-group">
+                {% if order.status == 'pending' %}
+                <a href="{% url 'update_order_status' order.id 'preparing' %}" class="btn btn-info">
+                    Start Preparation
+                </a>
+                {% elif order.status == 'preparing' %}
+                <a href="{% url 'update_order_status' order.id 'ready' %}" class="btn btn-success">
+                    Mark as Ready
+                </a>
+                {% elif order.status == 'ready' %}
+                <button onclick="printReceipt()" class="btn btn-primary">
+                    Print Receipt
+                </button>
+                <a href="{% url 'update_order_status' order.id 'completed' %}" class="btn btn-success">
+                    Complete Order
+                </a>
+                {% endif %}
+                
+                {% if order.status != 'completed' and order.status != 'cancelled' %}
+                <a href="{% url 'update_order_status' order.id 'cancelled' %}" class="btn btn-danger">
+                    Cancel Order
+                </a>
+                {% endif %}
+            </div>
+            
+            <a href="{% url 'order_list' %}" class="btn btn-secondary">
+                Back to Orders
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden receipt that will be printed -->
+<div class="receipt-container">
+    <section class="receipt container-ticket">
+        <div class="ticket">
+            <div class="head-ticket">
+                <p class="x-bold">VIP GAME CENTER</p>
+                <p class="bold">MR Chicken Fast-Food </p>
+                <p class="bold">Tel: +252-63-4844611</p>
+                <br>
+                <p class="bold">Order #{{ order.id }}</p>
+                <p>Date: {{ order.created_at|date:"Y/m/d H:i:s" }}</p>
+                <p>Status: {{ order.get_status_display }}</p>
+                <div class="code-barre">
+                    {% for i in "12345678901234567890123456789012345678901234567890" %}
+                    <span></span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="body-ticket">
+                <div class="produits">
+                    <div class="hr-sm"></div>
+                    <table style="width:100%">
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                        </tr>
+                        {% for item in order.orderitem_set.all %}
+                        <tr>
+                            <td>{{ item.food_item.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>${{ item.price }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                    <div class="hr-lg"></div>
+                    <div class="col2">
+                        <p>Sub Total</p>
+                        <p class="prix"><b>${{ order.total_amount }}</b></p>
+                    </div>
+                    <div class="col2">
+                        <p>Tax</p>
+                        <p class="prix"><b>$0.00</b></p>
+                    </div>
+                    <div class="col2">
+                        <p>Grand Total</p>
+                        <p class="prix"><b>${{ order.total_amount }}</b></p>
+                    </div>
+                    <div class="hr-lg"></div>
+                </div>
+                <div class="carte">
+                    <p class="title-carte">Customer: {{ order.customer_name }}</p>
+                    {% if order.phone %}
+                    <p class="title-carte">Phone: {{ order.phone }}</p>
+                    {% endif %}
+                </div>
+                <div class="hr-lg"></div>
+            </div>
+            <div class="footer-ticket">
+                <p class="title-footer">THANK YOU</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    function printReceipt() {
+        window.print();
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Category{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;
+        --secondary: #9d4edd;
+        --accent: #ff9e00;
+        --danger: #e63946;
+        --warning: #ffbe0b;
+        --dark: #212529;
+        --light: #f8f9fa;
+    }
+
+    .confirmation-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .confirmation-title {
+        text-align: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 30px;
+        color: var(--danger);
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .confirmation-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--danger), var(--warning));
+        border-radius: 3px;
+    }
+
+    .alert {
+        padding: 16px 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        border: none;
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .alert i {
+        margin-right: 12px;
+        font-size: 1.2rem;
+    }
+
+    .alert-warning {
+        background-color: rgba(255, 190, 11, 0.15);
+        color: #b38a00;
+    }
+
+    .alert-danger {
+        background-color: rgba(230, 57, 70, 0.15);
+        color: #c91f32;
+    }
+
+    .btn-container {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn i {
+        margin-right: 8px;
+    }
+
+    .btn-danger {
+        background-color: var(--danger);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background-color: #d62839;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(230, 57, 70, 0.2);
+    }
+
+    .btn-secondary {
+        background-color: #f0f0f0;
+        color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+        background-color: #e0e0e0;
+        transform: translateY(-2px);
+    }
+
+    .confirmation-text {
+        margin: 20px 0;
+        font-size: 1.1rem;
+        color: var(--dark);
+    }
+
+    @media (max-width: 768px) {
+        .confirmation-container {
+            padding: 25px;
+            margin: 20px;
+        }
+        
+        .btn-container {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="confirmation-container">
+    <h2 class="confirmation-title">Confirm Category Deletion</h2>
+    
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        <div>
+            <h4>Warning!</h4>
+            You are about to delete the category: <strong>{{ category.name }}</strong>
+        </div>
+    </div>
+
+    {% if category.items.count > 0 %}
+    <div class="alert alert-danger">
+        <i class="fas fa-ban"></i>
+        <div>
+            <h4>Important Notice</h4>
+            This category contains <strong>{{ category.items.count }}</strong> inventory items. 
+            Deleting this category will set these items to have no category.
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <p class="confirmation-text">Are you sure you want to delete this category?</p>
+        
+        <div class="btn-container">
+            <a href="{% url 'category_list' %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Confirm Delete
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

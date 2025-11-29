@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard 2025{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #7b2cbf;
+        --secondary: #9d4edd;
+        --accent: #ff9e00;
+        --dark: #212529;
+        --light: #f8f9fa;
+        --success: #28a745;
+        --info: #17a2b8;
+        --warning: #ffc107;
+        --danger: #dc3545;
+    }
+
+    .dashboard-card {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        margin-bottom: 24px;
+        cursor: pointer;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+
+    .card-success {
+        background: linear-gradient(135deg, var(--success), #5cb85c);
+    }
+
+    .card-info {
+        background: linear-gradient(135deg, var(--info), #5bc0de);
+    }
+
+    .card-warning {
+        background: linear-gradient(135deg, var(--warning), #f0ad4e);
+    }
+
+    .card-danger {
+        background: linear-gradient(135deg, var(--danger), #e4606d);
+    }
+
+    .card-icon {
+        font-size: 2.5rem;
+        opacity: 0.2;
+        transition: all 0.3s ease;
+    }
+
+    .dashboard-card:hover .card-icon {
+        opacity: 0.4;
+        transform: scale(1.1);
+    }
+
+    .card-title {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .card-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .card-change {
+        font-size: 0.8rem;
+        opacity: 0.8;
+    }
+
+    .graph-container {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        margin-bottom: 24px;
+        transition: transform 0.3s ease;
+        height: 400px; /* Fixed height */
+        overflow: hidden; /* Prevent scrolling */
+    }
+
+    .graph-container:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .graph-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: var(--dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .graph-title i {
+        margin-right: 10px;
+        color: var(--primary);
+    }
+
+    .chart-container {
+        position: relative;
+        height: calc(100% - 40px);
+        width: 100%;
+    }
+
+    @media (max-width: 768px) {
+        .card-value {
+            font-size: 1.5rem;
+        }
+        
+        .card-icon {
+            font-size: 2rem;
+        }
+        
+        .graph-container {
+            height: 350px;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Summary Cards -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card card-primary text-white" onclick="window.location.href='{% url 'tv_schedule_list' %}'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">TV Schedules</h6>
+                            <h2 class="card-value"><span class="count-up" data-target="{{ tv_schedule_count }}">0</span></h2>
+                            <span class="card-change">
+                                {% if tv_schedule_change > 0 %}
+                                <i class="bi bi-arrow-up"></i> {{ tv_schedule_change }}% from last month
+                                {% elif tv_schedule_change < 0 %}
+                                <i class="bi bi-arrow-down"></i> {{ tv_schedule_change|stringformat:"+d"|slice:"1:" }}% from last month
+                                {% else %}
+                                No change
+                                {% endif %}
+                            </span>
+                        </div>
+                        <i class="bi bi-tv card-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card card-success text-white" onclick="window.location.href='{% url 'booking_list' %}'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Bookings</h6>
+                            <h2 class="card-value"><span class="count-up" data-target="{{ booking_count }}">0</span></h2>
+                            <span class="card-change">
+                                {% if booking_change > 0 %}
+                                <i class="bi bi-arrow-up"></i> {{ booking_change }}% from last month
+                                {% elif booking_change < 0 %}
+                                <i class="bi bi-arrow-down"></i> {{ booking_change|stringformat:"+d"|slice:"1:" }}% from last month
+                                {% else %}
+                                No change
+                                {% endif %}
+                            </span>
+                        </div>
+                        <i class="bi bi-calendar-check card-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card card-info text-white" onclick="window.location.href='{% url 'user_list' %}'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Total Users</h6>
+                            <h2 class="card-value"><span class="count-up" data-target="{{ total_users }}">0</span></h2>
+                            <span class="card-change">
+                                {% if user_change > 0 %}
+                                <i class="bi bi-arrow-up"></i> {{ user_change }}% from last month
+                                {% elif user_change < 0 %}
+                                <i class="bi bi-arrow-down"></i> {{ user_change|stringformat:"+d"|slice:"1:" }}% from last month
+                                {% else %}
+                                No change
+                                {% endif %}
+                            </span>
+                        </div>
+                        <i class="bi bi-people card-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card card-warning text-dark" onclick="window.location.href='{% url 'tv_schedule_list' %}'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Active TV</h6>
+                            <h2 class="card-value"><span class="count-up" data-target="{{ active_tv_count }}">0</span></h2>
+                            <span class="card-change">
+                                {% if active_tv_change > 0 %}
+                                <i class="bi bi-arrow-up"></i> {{ active_tv_change }}% from last month
+                                {% elif active_tv_change < 0 %}
+                                <i class="bi bi-arrow-down"></i> {{ active_tv_change|stringformat:"+d"|slice:"1:" }}% from last month
+                                {% else %}
+                                No change
+                                {% endif %}
+                            </span>
+                        </div>
+                        <i class="bi bi-tv card-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graph Section -->
+    <div class="row mt-4">
+        <div class="col-lg-12">
+            <div class="graph-container">
+                <h3 class="graph-title"><i class="bi bi-graph-up"></i> Monthly TV Schedule Revenue (2025)</h3>
+                <div class="chart-container">
+                    <canvas id="tvScheduleChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Enhanced Count Up Animation with easing
+    function animateCountUp() {
+        const counters = document.querySelectorAll('.count-up');
+        const duration = 1500; // Animation duration in ms
+        
+        counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const start = 0;
+            const startTime = performance.now();
+            
+            const animate = (currentTime) => {
+                const elapsedTime = currentTime - startTime;
+                const progress = Math.min(elapsedTime / duration, 1);
+                // Use easeOutQuad function for smooth deceleration
+                const easedProgress = 1 - (1 - progress) * (1 - progress);
+                const value = Math.floor(easedProgress * target);
+                
+                counter.textContent = value.toLocaleString();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    counter.textContent = target.toLocaleString();
+                }
+            };
+            
+            requestAnimationFrame(animate);
+        });
+    }
+
+    // Trigger animations when cards come into view
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCountUp();
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('.dashboard-card').forEach(card => {
+        observer.observe(card);
+    });
+
+    // TV Schedule Sales Chart with animation and different colors
+    const tvCtx = document.getElementById('tvScheduleChart').getContext('2d');
+    
+    // Calculate average for coloring
+    const tvSalesData = {{ tv_sales_amounts|safe }};
+    const average = tvSalesData.reduce((a, b) => a + b, 0) / tvSalesData.length;
+    
+    // Prepare background colors based on value compared to average
+    const backgroundColors = tvSalesData.map(value => {
+        return value > average ? 'rgba(123, 44, 191, 0.7)' : 'rgba(255, 158, 0, 0.7)';
+    });
+    
+    // Convert KES to USD (assuming 1 USD = 150 KES)
+    const exchangeRate = 150;
+    const usdSalesData = tvSalesData.map(kes => (kes / exchangeRate).toFixed(2));
+    
+    const tvScheduleChart = new Chart(tvCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ tv_sales_dates|safe }},
+            datasets: [{
+                label: 'Monthly TV Schedule Revenue (USD)',
+                data: usdSalesData,
+                backgroundColor: backgroundColors,
+                borderColor: 'rgba(255, 255, 255, 0.8)',
+                borderWidth: 1,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 2000,
+                easing: 'easeOutQuart',
+            },
+            plugins: {
+                legend: {
+                    display: false,
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return '$' + context.raw.toLocaleString();
+                        },
+                        afterLabel: function(context) {
+                            const value = context.raw * exchangeRate;
+                            if (value > average) {
+                                return '↑ Above average';
+                            } else if (value < average) {
+                                return '↓ Below average';
+                            } else {
+                                return '→ Average';
+                            }
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Add click effects to cards
+    document.querySelectorAll('.dashboard-card').forEach(card => {
+        card.addEventListener('mousedown', function() {
+            this.style.transform = 'translateY(2px)';
+        });
+        card.addEventListener('mouseup', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,409 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales Report Results{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #7b2cbf;
+        --secondary: #9d4edd;
+        --accent: #ff9e00;
+        --dark: #1a1a2e;
+        --light: #f8f9fa;
+        --neon: #00f5d4;
+    }
+
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .sales-report-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .report-header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 1.5rem 2rem;
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .report-title {
+        font-weight: 700;
+        font-size: 1.8rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .report-title i {
+        margin-right: 12px;
+        font-size: 1.5rem;
+    }
+
+    .action-buttons .btn {
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .export-btn {
+        background-color: white;
+        color: var(--primary);
+        margin-left: 12px;
+    }
+
+    .export-btn:hover {
+        background-color: rgba(255, 255, 255, 0.95);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .report-body {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 0 0 12px 12px;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .date-range-info {
+        background: rgba(123, 44, 191, 0.08);
+        border-left: 4px solid var(--primary);
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .date-range-info i {
+        color: var(--primary);
+        margin-right: 12px;
+        font-size: 1.2rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-top: 4px solid;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card.total-sales {
+        border-color: #2ec8a6;
+    }
+
+    .stat-card.total-orders {
+        border-color: #4e9af1;
+    }
+
+    .stat-card.avg-order {
+        border-color: #9d4edd;
+    }
+
+    .stat-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-value.total-sales {
+        color: #2ec8a6;
+    }
+
+    .stat-value.total-orders {
+        color: #4e9af1;
+    }
+
+    .stat-value.avg-order {
+        color: #9d4edd;
+    }
+
+    .stat-description {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .section-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: var(--dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .section-title i {
+        margin-right: 10px;
+        color: var(--primary);
+    }
+
+    .table-container {
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 3rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table thead {
+        background-color: #f8f9fa;
+    }
+
+    .table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .table td {
+        padding: 1rem;
+        border-top: 1px solid #eee;
+    }
+
+    .table tr:hover {
+        background-color: #f9f9f9;
+    }
+
+    .text-end {
+        text-align: right;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .empty-state {
+        padding: 2rem;
+        text-align: center;
+        color: #6c757d;
+    }
+
+    .back-btn {
+        background-color: #f0f0f0;
+        color: var(--dark);
+    }
+
+    .back-btn:hover {
+        background-color: #e0e0e0;
+    }
+
+    /* Print styles */
+    .print-only {
+        display: none;
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .sales-report-container, .sales-report-container * {
+            visibility: visible;
+        }
+        .sales-report-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 0;
+            margin: 0;
+            box-shadow: none;
+        }
+        .no-print {
+            display: none !important;
+        }
+        .print-only {
+            display: block;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .report-header {
+            border-radius: 0;
+        }
+        .stat-card {
+            box-shadow: none;
+            border: 1px solid #ddd !important;
+        }
+        .stat-value {
+            color: var(--dark) !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .report-title {
+            font-size: 1.5rem;
+        }
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        .action-buttons {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .export-btn {
+            margin-left: 0;
+            margin-top: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sales-report-container">
+    <div class="report-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="report-title">
+                <i class="bi bi-graph-up"></i>
+                Sales Report Results
+            </h1>
+            <div class="action-buttons no-print">
+                <button class="btn export-btn" onclick="window.print()">
+                    <i class="bi bi-printer me-2"></i>Print Report
+                </button>
+                <a href="{% url 'export_sales_report' %}?from_date={{ from_date|date:'Y-m-d' }}&to_date={{ to_date|date:'Y-m-d' }}" 
+                   class="btn export-btn">
+                    <i class="bi bi-download me-2"></i>Export CSV
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="report-body">
+        <div class="print-only">
+            <h3>VIP Game Center - Sales Report</h3>
+            <p>Generated on {% now "Y-m-d H:i" %}</p>
+            <p>Date Range: {{ from_date|date:"M j, Y" }} to {{ to_date|date:"M j, Y" }}</p>
+        </div>
+
+        <div class="date-range-info no-print">
+            <i class="bi bi-calendar-range"></i>
+            <div>
+                Showing results from <strong>{{ from_date|date:"M j, Y" }}</strong> to <strong>{{ to_date|date:"M j, Y" }}</strong>
+            </div>
+        </div>
+        
+        <!-- Summary Stats -->
+        <div class="stats-grid">
+            <div class="stat-card total-sales">
+                <div class="stat-title">Total Sales</div>
+                <div class="stat-value total-sales">${{ total_sales|floatformat:2 }}</div>
+                <div class="stat-description">Gross revenue for the period</div>
+            </div>
+            
+            <div class="stat-card total-orders">
+                <div class="stat-title">Total Orders</div>
+                <div class="stat-value total-orders">{{ order_count }}</div>
+                <div class="stat-description">Completed transactions</div>
+            </div>
+            
+            <div class="stat-card avg-order">
+                <div class="stat-title">Average Order</div>
+                <div class="stat-value avg-order">${{ average_order|floatformat:2 }}</div>
+                <div class="stat-description">Revenue per transaction</div>
+            </div>
+        </div>
+        
+        <!-- Top Selling Items -->
+        <div class="mb-5">
+            <h3 class="section-title">
+                <i class="bi bi-trophy"></i>
+                Top Selling Items
+            </h3>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th class="text-end">Quantity Sold</th>
+                            <th class="text-end">Total Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in top_items %}
+                        <tr>
+                            <td>{{ item.food_item__name }}</td>
+                            <td class="text-end">{{ item.total_quantity }}</td>
+                            <td class="text-end">${{ item.total_sales|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="empty-state">No items found in this period</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Recent Orders -->
+        <div class="mb-4">
+            <h3 class="section-title">
+                <i class="bi bi-clock-history"></i>
+                Recent Orders
+            </h3>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>{{ order.created_at|date:"M j, Y H:i" }}</td>
+                            <td class="text-end">${{ order.total_amount|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty-state">No orders found in this period</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end no-print">
+            <a href="{% url 'sales_report' %}" class="btn back-btn">
+                <i class="bi bi-arrow-left me-2"></i>Back to Report
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,315 @@
+{% extends 'base.html' %}
+
+{% block title %}TV Report Results{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #7b2cbf;    /* Deep purple */
+        --secondary: #9d4edd;   /* Lighter purple */
+        --accent: #ff9e00;      /* Vibrant orange */
+        --dark: #212529;        /* Dark gray */
+        --darker: #1a1a1a;      /* Almost black */
+        --light: #f8f9fa;      /* Light gray */
+        --neon: #00f5d4;        /* Neon teal */
+    }
+
+    .report-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    .report-header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 20px;
+        border-radius: 12px 12px 0 0;
+        margin-bottom: 0;
+    }
+
+    .report-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .summary-info {
+        background-color: rgba(123, 44, 191, 0.05);
+        border-left: 4px solid var(--primary);
+        padding: 20px;
+        margin: 20px;
+        border-radius: 8px;
+    }
+
+    .status-badge {
+        font-size: 0.85rem;
+        padding: 0.4em 0.8em;
+        border-radius: 12px;
+        font-weight: 500;
+    }
+
+    .badge-active {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .badge-open {
+        background-color: #ffc107;
+        color: var(--dark);
+    }
+
+    .badge-paid {
+        background-color: #007bff;
+        color: white;
+    }
+
+    .badge-expired {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(123, 44, 191, 0.05);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .table thead th {
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        font-weight: 500;
+    }
+
+    .table td, .table th {
+        padding: 12px 15px;
+        vertical-align: middle;
+    }
+
+    .action-buttons .btn {
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .action-buttons .btn-primary {
+        background-color: var(--primary);
+        border: none;
+    }
+
+    .action-buttons .btn-primary:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(123, 44, 191, 0.2);
+    }
+
+    .action-buttons .btn-secondary {
+        background-color: #f0f0f0;
+        color: var(--dark);
+        border: none;
+    }
+
+    .action-buttons .btn-secondary:hover {
+        background-color: #e0e0e0;
+        transform: translateY(-2px);
+    }
+
+    .alert-info {
+        background-color: rgba(0, 245, 212, 0.1);
+        color: #25a38a;
+        border: none;
+        border-radius: 8px;
+    }
+
+    .currency {
+        font-family: 'Courier New', monospace;
+        font-weight: bold;
+    }
+
+    @media print {
+        body {
+            background: white !important;
+            color: black !important;
+            font-size: 12pt;
+        }
+        
+        .report-container {
+            margin: 0;
+            padding: 0;
+            max-width: 100%;
+        }
+        
+        .report-card {
+            box-shadow: none;
+            border-radius: 0;
+            page-break-after: avoid;
+        }
+        
+        .report-header {
+            background: var(--primary) !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            border-radius: 0;
+        }
+        
+        .no-print {
+            display: none !important;
+        }
+        
+        .table {
+            width: 100% !important;
+            font-size: 10pt;
+        }
+        
+        .table thead th {
+            background: var(--primary) !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            color: white !important;
+        }
+        
+        .summary-info {
+            border-left: none;
+            background-color: transparent !important;
+            padding: 10px 0 !important;
+            margin: 10px 0 !important;
+            page-break-inside: avoid;
+        }
+        
+        
+        .print-header {
+            display: block;
+            text-align: center;
+            margin-bottom: 20px;
+            page-break-after: avoid;
+        }
+        
+        .print-header h4 {
+            color: var(--primary);
+            font-size: 16pt;
+            margin-bottom: 5px;
+        }
+        
+        .print-header p {
+            font-size: 11pt;
+            color: #666;
+        }
+        
+        .table td, .table th {
+            padding: 8px 10px;
+        }
+        
+        @page {
+            size: auto;
+            margin: 15mm;
+        }
+        
+        .status-badge {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            padding: 0.2em 0.6em;
+        }
+    }
+
+    .print-header {
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-container print-section">
+    <div class="print-header">
+        <h4>VIP Game Center - TV Schedule Report</h4>
+        <p>Generated on {% now "F j, Y \a\t H:i" %}</p>
+        <hr>
+    </div>
+    
+    <div class="report-card">
+        <div class="report-header">
+            <h5 class="mb-0"><i class="bi bi-tv me-2"></i>TV Schedule Report Results</h5>
+        </div>
+        <div class="card-body">
+            <div class="summary-info">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Date Range:</strong> {{ from_date|date:"F j, Y" }} to {{ to_date|date:"F j, Y" }}</p>
+                        {% if tv_channel %}
+                        <p class="mb-2"><strong>TV Channel:</strong> {{ tv_channel }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Total Schedules:</strong> {{ schedule_count }}</p>
+                        <p class="mb-2"><strong>Total Amount:</strong> <span class="currency">${{ total_amount|floatformat:2 }}</span></p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if schedules %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>TV Channel</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Duration</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules %}
+                        <tr>
+                            <td>{{ schedule.date|date:"M j, Y" }}</td>
+                            <td>{{ schedule.tv_channel }}</td>
+                            <td>{{ schedule.start_time|time:"g:i A" }}</td>
+                            <td>{{ schedule.end_time|time:"g:i A" }}</td>
+                            <td>{{ schedule.duration }}</td>
+                            <td class="currency">${{ schedule.amount|floatformat:2 }}</td>
+                            <td>
+                                <span class="badge status-badge 
+                                    {% if schedule.status == 'active' %}badge-active
+                                    {% elif schedule.status == 'open' %}badge-open
+                                    {% elif schedule.status == 'paid' %}badge-paid
+                                    {% else %}badge-expired{% endif %}">
+                                    {{ schedule.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="action-buttons d-flex justify-content-end gap-3 mt-4 no-print">
+                <a href="{% url 'tv_report' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Back
+                </a>
+                <a href="{% url 'export_tv_report' %}?from_date={{ from_date|date:'Y-m-d' }}&to_date={{ to_date|date:'Y-m-d' }}{% if tv_channel %}&tv_channel={{ tv_channel.id }}{% endif %}" 
+                   class="btn btn-primary">
+                    <i class="bi bi-download me-2"></i>Export CSV
+                </a>
+                <button class="btn btn-success" onclick="window.print()">
+                    <i class="bi bi-printer me-2"></i>Print
+                </button>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i> No TV schedules found for the selected criteria.
+            </div>
+            <div class="action-buttons d-flex justify-content-end mt-4 no-print">
+                <a href="{% url 'tv_report' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Back
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
