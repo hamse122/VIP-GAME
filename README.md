@@ -1,6 +1,6 @@
 # VIP Game Center
 
-![VIP Game Center](image.png)
+![VIP Game Center](vipgame_ms/main/static/images/image.png)
 
 ## 🎮 The Ultimate Gaming Experience
 
@@ -175,4 +175,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 **Ready to join the tournament?** 🎮 Let's game!
+
 
